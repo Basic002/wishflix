@@ -14,6 +14,12 @@ class GameSeeder extends Seeder
      */
     public function run(): void
     {
+        // Nettoyage strict pour éviter tout doublon dans le catalogue
+        \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
+        \Illuminate\Support\Facades\DB::table('game_platform')->truncate();
+        Game::truncate();
+        \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
+
         $categories = Category::all()->keyBy('name');
         $platforms = Platform::all()->keyBy('name');
 
@@ -265,7 +271,7 @@ class GameSeeder extends Seeder
             $platformNames = $item['platforms'];
 
             $appId = $item['app_id'];
-            $coverUrl = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{$appId}/library_600x900_2x.jpg";
+            $coverUrl = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{$appId}/library_600x900.jpg";
             $backdropUrl = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{$appId}/library_hero.jpg";
 
             $game = Game::create([

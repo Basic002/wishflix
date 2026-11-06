@@ -441,52 +441,10 @@
                 if (e.key === 'ArrowRight') { next(); resetAuto(); }
             });
 
-            // Animation d'inclinaison 3D holographique strictement limitée et fluide (impossible de se retourner)
-            const stage = document.getElementById('stage-3d');
-            stage?.addEventListener('mousemove', (e) => {
-                const activeCard = document.querySelector('.wishflix-3d-card.active');
-                if (!activeCard) {
-                    targetTiltX = 0;
-                    targetTiltY = 0;
-                    isHoveringActive = false;
-                    return;
-                }
+            // Animation d'inclinaison 3D holographique ultra-légère à la demande (0% CPU au repos)
+            let tiltRafId = null;
 
-                const rect = activeCard.getBoundingClientRect();
-                const cardCenterX = rect.left + rect.width / 2;
-                const cardCenterY = rect.top + rect.height / 2;
-
-                const distX = e.clientX - cardCenterX;
-                const distY = e.clientY - cardCenterY;
-
-                // Zone d'action élargie pour un suivi naturel et continu
-                const inZoneX = Math.abs(distX) <= rect.width * 1.6;
-                const inZoneY = Math.abs(distY) <= rect.height * 1.3;
-
-                if (inZoneX && inZoneY) {
-                    isHoveringActive = true;
-                    // Ratio fluide et progressif
-                    const ratioX = Math.max(-1, Math.min(1, distX / (rect.width * 0.85)));
-                    const ratioY = Math.max(-1, Math.min(1, distY / (rect.height * 0.85)));
-
-                    // Inclinaison réactive et fluide
-                    targetTiltX = -ratioY * MAX_TILT_X;
-                    targetTiltY = ratioX * MAX_TILT_Y;
-                } else {
-                    isHoveringActive = false;
-                    targetTiltX = 0;
-                    targetTiltY = 0;
-                }
-            });
-
-            stage?.addEventListener('mouseleave', () => {
-                isHoveringActive = false;
-                targetTiltX = 0;
-                targetTiltY = 0;
-            });
-
-            // Boucle de rendu ultra-fluide à 60fps (Lerp Damping ultra réactif)
-            function renderTiltLoop() {
+            function renderTiltStep() {
                 currentTiltX += (targetTiltX - currentTiltX) * 0.35;
                 currentTiltY += (targetTiltY - currentTiltY) * 0.35;
 
@@ -495,11 +453,10 @@
                     const isMobile = window.innerWidth <= 640;
                     const zVal = isMobile ? 80 : 160;
 
-                    // Clamping de sécurité absolu : empêche rigoureusement l'image de se retourner
                     const finalX = Math.max(-MAX_TILT_X, Math.min(MAX_TILT_X, currentTiltX));
                     const finalY = Math.max(-MAX_TILT_Y, Math.min(MAX_TILT_Y, currentTiltY));
 
-                    activeCard.style.transform = `translateX(0px) translateZ(${zVal}px) rotateX(${finalX.toFixed(2)}deg) rotateY(${finalY.toFixed(2)}deg) scale(1.06)`;
+                    activeCard.style.transform = `translate3d(0px, 0px, ${zVal}px) rotateX(${finalX.toFixed(2)}deg) rotateY(${finalY.toFixed(2)}deg) scale(1.06)`;
 
                     const shine = activeCard.querySelector('.wishflix-3d-card__shine');
                     if (shine) {
@@ -507,15 +464,69 @@
                             const pctX = 50 + (finalY / MAX_TILT_Y) * 35;
                             const pctY = 50 - (finalX / MAX_TILT_X) * 35;
                             shine.style.opacity = '1';
-                            shine.style.background = `radial-gradient(circle at ${pctX}% ${pctY}%, rgba(255,255,255,0.26) 0%, transparent 65%)`;
+                            shine.style.background = `radial-gradient(circle at ${pctX}% ${pctY}%, rgba(255,255,255,0.24) 0%, transparent 65%)`;
                         } else {
                             shine.style.opacity = '0';
                         }
                     }
                 }
-                requestAnimationFrame(renderTiltLoop);
+
+                // Arrêt automatique de la boucle dès stabilisation
+                const diff = Math.abs(currentTiltX - targetTiltX) + Math.abs(currentTiltY - targetTiltY);
+                if (diff > 0.04 || isHoveringActive) {
+                    tiltRafId = requestAnimationFrame(renderTiltStep);
+                } else {
+                    currentTiltX = targetTiltX;
+                    currentTiltY = targetTiltY;
+                    tiltRafId = null;
+                }
             }
-            requestAnimationFrame(renderTiltLoop);
+
+            function wakeUpTilt() {
+                if (!tiltRafId) {
+                    tiltRafId = requestAnimationFrame(renderTiltStep);
+                }
+            }
+
+            const stage = document.getElementById('stage-3d');
+            stage?.addEventListener('pointermove', (e) => {
+                const activeCard = document.querySelector('.wishflix-3d-card.active');
+                if (!activeCard) return;
+
+                const rect = activeCard.getBoundingClientRect();
+                const cardCenterX = rect.left + rect.width / 2;
+                const cardCenterY = rect.top + rect.height / 2;
+
+                const distX = e.clientX - cardCenterX;
+                const distY = e.clientY - cardCenterY;
+
+                const inZoneX = Math.abs(distX) <= rect.width * 1.5;
+                const inZoneY = Math.abs(distY) <= rect.height * 1.3;
+
+                if (inZoneX && inZoneY) {
+                    isHoveringActive = true;
+                    const ratioX = Math.max(-1, Math.min(1, distX / (rect.width * 0.85)));
+                    const ratioY = Math.max(-1, Math.min(1, distY / (rect.height * 0.85)));
+
+                    targetTiltX = -ratioY * MAX_TILT_X;
+                    targetTiltY = ratioX * MAX_TILT_Y;
+                    wakeUpTilt();
+                } else if (isHoveringActive) {
+                    isHoveringActive = false;
+                    targetTiltX = 0;
+                    targetTiltY = 0;
+                    wakeUpTilt();
+                }
+            }, { passive: true });
+
+            stage?.addEventListener('pointerleave', () => {
+                if (isHoveringActive || targetTiltX !== 0 || targetTiltY !== 0) {
+                    isHoveringActive = false;
+                    targetTiltX = 0;
+                    targetTiltY = 0;
+                    wakeUpTilt();
+                }
+            }, { passive: true });
 
             // Défilement automatique avec pause au survol
             function startAuto() {
