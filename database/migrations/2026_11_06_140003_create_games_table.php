@@ -19,6 +19,7 @@ return new class extends Migration
             $table->decimal('rating', 3, 1);
             $table->unsignedSmallInteger('playtime_hours');
             $table->string('cover_url');
+            $table->string('backdrop_url')->nullable();
             $table->boolean('featured')->default(false);
             $table->string('status');
             $table->foreignId('category_id')->constrained()->cascadeOnDelete();

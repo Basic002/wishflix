@@ -18,6 +18,7 @@ class Game extends Model
         'rating',
         'playtime_hours',
         'cover_url',
+        'backdrop_url',
         'featured',
         'status',
         'category_id',
@@ -36,6 +37,14 @@ class Game extends Model
             'release_year' => 'integer',
             'playtime_hours' => 'integer',
         ];
+    }
+
+    /**
+     * Get the backdrop URL or fall back to cover URL.
+     */
+    public function getHeroBackdropAttribute(): string
+    {
+        return $this->backdrop_url ?: $this->cover_url;
     }
 
     public function category(): BelongsTo

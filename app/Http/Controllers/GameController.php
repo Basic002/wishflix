@@ -13,11 +13,28 @@ class GameController extends Controller
      */
     public function index(): View
     {
-        $games = Game::with(['category', 'platforms'])->get();
+        $allGames = Game::with(['category', 'platforms'])->get();
         $categories = Category::withCount('games')->get();
+        $featuredGames = $allGames->where('featured', true)->values();
+
+        // Si aucun jeu en featured, on prend les 5 premiers
+        if ($featuredGames->isEmpty()) {
+            $featuredGames = $allGames->take(5);
+        }
+
+        // Regroupements par catégorie pour les rangées thématiques
+        $rpgGames = $allGames->filter(fn ($g) => $g->category?->name === 'RPG')->values();
+        $actionGames = $allGames->filter(fn ($g) => $g->category?->name === 'Action')->values();
+        $adventureGames = $allGames->filter(fn ($g) => $g->category?->name === 'Aventure')->values();
+        $topRatedGames = $allGames->sortByDesc('rating')->take(10)->values();
 
         return view('home', [
-            'games' => $games,
+            'games' => $allGames,
+            'featuredGames' => $featuredGames,
+            'rpgGames' => $rpgGames,
+            'actionGames' => $actionGames,
+            'adventureGames' => $adventureGames,
+            'topRatedGames' => $topRatedGames,
             'categories' => $categories,
         ]);
     }

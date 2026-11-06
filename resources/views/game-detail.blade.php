@@ -10,7 +10,7 @@
     <section class="wish-detail">
         <figure class="wish-detail__backdrop">
             <img
-                src="https://via.assets.so/game.png?id={{ $game->id }}&q=95&w=1600&h=900&fit=cover"
+                src="{{ $game->hero_backdrop }}"
                 alt="Image de couverture de {{ $game->title }}"
             />
         </figure>
