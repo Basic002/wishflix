@@ -1,48 +1,50 @@
 /* CARROUSEL HERO MAJEUR STYLE NETFLIX */
 .wishflix-hero-carousel {
-  position: relative;
-  width: 100vw;
-  margin-left: calc(-50vw + 50%);
-  margin-right: calc(-50vw + 50%);
-  margin-top: -1rem;
-  min-height: 85svh;
-  overflow: hidden;
-  background-color: var(--netflix-black);
+  position: relative !important;
+  width: 100vw !important;
+  margin-left: calc(-50vw + 50%) !important;
+  margin-right: calc(-50vw + 50%) !important;
+  margin-top: -1rem !important;
+  min-height: 85svh !important;
+  overflow: hidden !important;
+  background-color: var(--netflix-black) !important;
 }
 
 .wishflix-carousel__track {
-  position: relative;
-  width: 100%;
-  height: 85svh;
+  position: relative !important;
+  width: 100% !important;
+  height: 85svh !important;
 }
 
 .wishflix-carousel__slide {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
-  z-index: 1;
+  position: absolute !important;
+  inset: 0 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s !important;
+  z-index: 1 !important;
 }
 
 .wishflix-carousel__slide.active {
-  opacity: 1;
-  visibility: visible;
-  z-index: 2;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 2 !important;
 }
 
 .wishflix-carousel__backdrop {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  z-index: 0;
+  position: absolute !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  z-index: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .wishflix-carousel__backdrop img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 20% !important;
   transform: scale(1.02);
   transition: transform 6s ease-out;
 }
@@ -52,206 +54,248 @@
 }
 
 .wishflix-carousel__veil {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
   background:
-    linear-gradient(to right, rgba(20, 20, 20, 0.98) 0%, rgba(20, 20, 20, 0.85) 35%, rgba(20, 20, 20, 0.3) 65%, transparent 100%),
-    linear-gradient(to top, #141414 0%, rgba(20, 20, 20, 0.8) 18%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(229, 9, 20, 0.25), transparent 45%);
+    linear-gradient(to right, rgba(20, 20, 20, 0.98) 0%, rgba(20, 20, 20, 0.88) 35%, rgba(20, 20, 20, 0.3) 65%, transparent 100%),
+    linear-gradient(to top, #141414 0%, rgba(20, 20, 20, 0.85) 18%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(229, 9, 20, 0.25), transparent 45%) !important;
 }
 
 .wishflix-carousel__content {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 85rem;
-  margin-inline: auto;
-  padding: clamp(6.5rem, 14vw, 10rem) 1.5rem 4rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100%;
-  box-sizing: border-box;
+  position: relative !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  max-width: 85rem !important;
+  margin-inline: auto !important;
+  padding: clamp(6.5rem, 14vw, 10rem) 1.5rem 4rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
 }
 
 .wishflix-carousel__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #f3f3f3;
-  margin-bottom: 0.75rem;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  font-size: 0.75rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.18em !important;
+  text-transform: uppercase !important;
+  color: #f3f3f3 !important;
+  margin-bottom: 0.75rem !important;
 }
 
 .wishflix-carousel__n {
-  color: var(--netflix-red);
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1.75rem;
-  line-height: 1;
+  color: var(--netflix-red) !important;
+  font-family: 'Bebas Neue', sans-serif !important;
+  font-size: 1.75rem !important;
+  line-height: 1 !important;
 }
 
 .wishflix-carousel__title {
-  margin: 0;
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(3.2rem, 8vw, 6.5rem);
-  line-height: 0.92;
-  letter-spacing: 0.02em;
-  color: #ffffff;
-  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.95);
+  margin: 0 !important;
+  font-family: 'Bebas Neue', sans-serif !important;
+  font-size: clamp(3.2rem, 8vw, 6.5rem) !important;
+  line-height: 0.92 !important;
+  letter-spacing: 0.02em !important;
+  color: #ffffff !important;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.95) !important;
 }
 
 .wishflix-carousel__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.85rem;
-  margin-top: 1rem;
-  font-size: 0.9rem;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 0.85rem !important;
+  margin-top: 1rem !important;
+  font-size: 0.9rem !important;
 }
 
 .wishflix-carousel__desc {
-  margin-top: 1.25rem;
-  font-size: clamp(0.95rem, 1.8vw, 1.15rem);
-  line-height: 1.6;
-  color: #d1d1d1;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-  max-width: 38rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  margin-top: 1.25rem !important;
+  font-size: clamp(0.95rem, 1.8vw, 1.15rem) !important;
+  line-height: 1.6 !important;
+  color: #d1d1d1 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9) !important;
+  max-width: 38rem !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 3 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
 }
 
 .wishflix-carousel__actions {
-  margin-top: 1.85rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: center;
+  margin-top: 1.85rem !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 1rem !important;
+  align-items: center !important;
+}
+
+.wishflix-btn-play {
+  background: #ffffff !important;
+  color: #000000 !important;
+  font-weight: 800 !important;
+  font-size: 1.05rem !important;
+  padding: 0.75rem 2rem !important;
+  border-radius: 4px !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+  transition: background-color 0.2s ease, transform 0.2s ease !important;
+}
+
+.wishflix-btn-play:hover {
+  background: rgba(255, 255, 255, 0.75) !important;
+  transform: scale(1.04) !important;
+}
+
+.wishflix-btn-info {
+  background: rgba(109, 109, 110, 0.7) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 1.05rem !important;
+  padding: 0.75rem 1.8rem !important;
+  border-radius: 4px !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  transition: background-color 0.2s ease, transform 0.2s ease !important;
+}
+
+.wishflix-btn-info:hover {
+  background: rgba(109, 109, 110, 0.4) !important;
+  transform: scale(1.04) !important;
 }
 
 /* FLÈCHES ET CONTRÔLES DU CARROUSEL */
 .wishflix-carousel__btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 10;
-  background: rgba(0, 0, 0, 0.45);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  backdrop-filter: blur(8px);
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 10 !important;
+  background: rgba(0, 0, 0, 0.55) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  width: 3.25rem !important;
+  height: 3.25rem !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.25s ease !important;
+  backdrop-filter: blur(8px) !important;
 }
 
 .wishflix-carousel__btn:hover {
-  background: rgba(229, 9, 20, 0.8);
-  border-color: #E50914;
-  transform: translateY(-50%) scale(1.1);
+  background: var(--netflix-red) !important;
+  border-color: #E50914 !important;
+  transform: translateY(-50%) scale(1.1) !important;
 }
 
 .wishflix-carousel__btn--prev {
-  left: 1.5rem;
+  left: 1.5rem !important;
 }
 
 .wishflix-carousel__btn--next {
-  right: 1.5rem;
+  right: 1.5rem !important;
 }
 
 .wishflix-carousel__dots {
-  position: absolute;
-  bottom: 2rem;
-  right: 2rem;
-  z-index: 10;
-  display: flex;
-  gap: 0.5rem;
+  position: absolute !important;
+  bottom: 2rem !important;
+  right: 2rem !important;
+  z-index: 10 !important;
+  display: flex !important;
+  gap: 0.5rem !important;
 }
 
 .wishflix-carousel__dot {
-  width: 2rem;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.35);
-  border-radius: 2px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border: none;
-  padding: 0;
+  width: 2rem !important;
+  height: 4px !important;
+  background: rgba(255, 255, 255, 0.35) !important;
+  border-radius: 2px !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  border: none !important;
+  padding: 0 !important;
 }
 
 .wishflix-carousel__dot.active {
-  background: var(--netflix-red);
-  width: 3rem;
+  background: var(--netflix-red) !important;
+  width: 3rem !important;
 }
 
 /* RANGÉES NETFLIX (HORIZONTAL SCROLLER) */
 .wishflix-row {
-  margin-top: 3rem;
-  position: relative;
+  margin-top: 3rem !important;
+  position: relative !important;
 }
 
 .wishflix-row__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 1.25rem;
-  padding-inline: 0.5rem;
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  margin-bottom: 1.25rem !important;
+  padding-inline: 0.5rem !important;
 }
 
 .wishflix-row__title {
-  margin: 0;
-  font-size: clamp(1.25rem, 2.8vw, 1.65rem);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  margin: 0 !important;
+  font-size: clamp(1.25rem, 2.8vw, 1.65rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+  color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.6rem !important;
 }
 
 .wishflix-row__title:hover .wishflix-row__arrow {
-  transform: translateX(4px);
-  color: var(--netflix-red);
+  transform: translateX(4px) !important;
+  color: var(--netflix-red) !important;
 }
 
 .wishflix-row__arrow {
-  font-size: 1.1rem;
-  color: var(--netflix-gray);
-  transition: transform 0.2s ease, color 0.2s ease;
+  font-size: 1.1rem !important;
+  color: var(--netflix-gray) !important;
+  transition: transform 0.2s ease, color 0.2s ease !important;
 }
 
 .wishflix-row__slider {
-  display: flex;
-  gap: 1.1rem;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  padding-block: 0.75rem;
-  padding-inline: 0.5rem;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+  display: flex !important;
+  gap: 1.1rem !important;
+  overflow-x: auto !important;
+  scroll-behavior: smooth !important;
+  scroll-snap-type: x mandatory !important;
+  padding-block: 0.75rem !important;
+  padding-inline: 0.5rem !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
 .wishflix-row__slider::-webkit-scrollbar {
-  display: none; /* Chrome/Safari */
+  display: none !important;
 }
 
 .wishflix-row__slider .game-card {
-  flex: 0 0 15rem;
-  scroll-snap-align: start;
+  flex: 0 0 15rem !important;
+  scroll-snap-align: start !important;
 }
 
 @media (min-width: 64rem) {
   .wishflix-row__slider .game-card {
-    flex: 0 0 16.5rem;
+    flex: 0 0 16.5rem !important;
   }
 }
