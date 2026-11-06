@@ -287,9 +287,30 @@
 
             let activeIndex = 0;
             let autoTimer = null;
+            let ambientTimer = null;
             const count = cards.length;
             let isTransitioning = false;
             let transitionTimeout = null;
+
+            function getTransformForDiff(diff, isMobile, spacing, zStep) {
+                if (diff === 0) {
+                    return `translate3d(0px, 0px, ${isMobile ? 80 : 160}px) rotateY(0deg) scale(1.06)`;
+                } else if (Math.abs(diff) === 1) {
+                    const dir = diff > 0 ? 1 : -1;
+                    const angle = dir * (isMobile ? -28 : -35);
+                    const posX = dir * spacing;
+                    return `translate3d(${posX}px, 0px, 0px) rotateY(${angle}deg) scale(0.88)`;
+                } else if (Math.abs(diff) === 2) {
+                    const dir = diff > 0 ? 1 : -1;
+                    const angle = dir * (isMobile ? -38 : -46);
+                    const posX = dir * (spacing * 1.72);
+                    return `translate3d(${posX}px, 0px, ${zStep}px) rotateY(${angle}deg) scale(0.74)`;
+                } else {
+                    const dir = diff > 0 ? 1 : -1;
+                    const posX = dir * (spacing * 2.3);
+                    return `translate3d(${posX}px, 0px, ${zStep * 1.8}px) rotateY(${dir * -55}deg) scale(0.55)`;
+                }
+            }
 
             function update3DLayout() {
                 const isMobile = window.innerWidth <= 640;
@@ -302,12 +323,26 @@
                     while (diff > count / 2) diff -= count;
                     while (diff < -count / 2) diff += count;
 
+                    const prevDiff = card._diff;
+
+                    // Élimination radicale des cartes qui volent à travers l'écran lors du wrap-around :
+                    // On téléporte silencieusement la carte hors champ à opacité 0 sans transition
+                    if (prevDiff !== undefined && ((prevDiff <= -2 && diff >= 2) || (prevDiff >= 2 && diff <= -2) || Math.abs(diff - prevDiff) > 2)) {
+                        card.style.transition = 'none';
+                        const entryDiff = diff > 0 ? 3 : -3;
+                        card.style.transform = getTransformForDiff(entryDiff, isMobile, spacing, zStep);
+                        card.style.opacity = '0';
+                        void card.offsetWidth; // Force la validation du layout synchrone
+                        card.style.transition = '';
+                    }
+
+                    card._diff = diff;
                     card.classList.remove('active');
 
                     if (diff === 0) {
                         // Carte active au premier plan avec élévation Z fluide sans filtre lourd
                         card.classList.add('active');
-                        card.style.transform = `translate3d(0px, 0px, ${isMobile ? 80 : 160}px) rotateY(0deg) scale(1.06)`;
+                        card.style.transform = getTransformForDiff(0, isMobile, spacing, zStep);
                         card.style.opacity = '1';
                         card.style.zIndex = '10';
                         card.style.pointerEvents = 'auto';
@@ -334,11 +369,13 @@
                         if (infoDesc) infoDesc.textContent = desc;
                         if (infoLink) infoLink.setAttribute('href', url);
 
-                        if (ambient && backdrop) {
-                            requestAnimationFrame(() => {
+                        // Décalage du décodage du fond d'ambiance pour ne pas saturer le thread GPU au début du slide
+                        clearTimeout(ambientTimer);
+                        ambientTimer = setTimeout(() => {
+                            if (ambient && backdrop) {
                                 ambient.style.backgroundImage = `url('${backdrop}')`;
-                            });
-                        }
+                            }
+                        }, 180);
 
                         // Mise à jour du bouton wishlist héro
                         const heroBtn = document.getElementById('hero-wishlist-btn');
@@ -355,29 +392,17 @@
                             nonActiveInner.style.transform = '';
                         }
 
+                        card.style.transform = getTransformForDiff(diff, isMobile, spacing, zStep);
+
                         if (Math.abs(diff) === 1) {
-                            // Cartes adjacentes (gauche / droite) inclinées en 3D
-                            const dir = diff > 0 ? 1 : -1;
-                            const angle = dir * (isMobile ? -28 : -35);
-                            const posX = dir * spacing;
-                            card.style.transform = `translate3d(${posX}px, 0px, 0px) rotateY(${angle}deg) scale(0.88)`;
                             card.style.opacity = '0.78';
                             card.style.zIndex = '8';
                             card.style.pointerEvents = 'auto';
                         } else if (Math.abs(diff) === 2) {
-                            // Deuxième rangée arrière
-                            const dir = diff > 0 ? 1 : -1;
-                            const angle = dir * (isMobile ? -40 : -48);
-                            const posX = dir * (spacing * 1.75);
-                            card.style.transform = `translate3d(${posX}px, 0px, ${zStep}px) rotateY(${angle}deg) scale(0.74)`;
-                            card.style.opacity = '0.45';
+                            card.style.opacity = '0.42';
                             card.style.zIndex = '6';
                             card.style.pointerEvents = 'auto';
                         } else {
-                            // Cartes lointaines cachées dans la perspective
-                            const dir = diff > 0 ? 1 : -1;
-                            const posX = dir * (spacing * 2.3);
-                            card.style.transform = `translate3d(${posX}px, 0px, ${zStep * 1.8}px) rotateY(${dir * -60}deg) scale(0.55)`;
                             card.style.opacity = '0';
                             card.style.zIndex = '1';
                             card.style.pointerEvents = 'none';
@@ -417,7 +442,7 @@
                 // Réinitialisation douce de l'inclinaison sur la carte active sortante
                 const currentActiveInner = document.querySelector('.wishflix-3d-card.active .wishflix-3d-card__inner');
                 if (currentActiveInner) {
-                    currentActiveInner.style.transition = 'transform 0.3s ease';
+                    currentActiveInner.style.transition = 'transform 0.25s ease';
                     currentActiveInner.style.transform = 'rotateX(0deg) rotateY(0deg)';
                 }
                 const currentShine = document.querySelector('.wishflix-3d-card.active .wishflix-3d-card__shine');
@@ -442,7 +467,7 @@
                     // Déverrouillage de la transition sur le conteneur intérieur pour un tilt instantané
                     const newActiveInner = document.querySelector('.wishflix-3d-card.active .wishflix-3d-card__inner');
                     if (newActiveInner) newActiveInner.style.transition = '';
-                }, 380);
+                }, 300);
             }
 
             function next() {

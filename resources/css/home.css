@@ -28,7 +28,6 @@
   opacity: 0.22 !important;
   filter: blur(8px) !important;
   transform: translate3d(0, 0, 0) !important;
-  transition: background-image 0.4s ease !important;
   z-index: 0 !important;
   pointer-events: none !important;
   contain: strict !important;
@@ -81,8 +80,8 @@
   cursor: pointer !important;
   transform-style: preserve-3d !important;
   -webkit-transform-style: preserve-3d !important;
-  transition: transform 0.52s cubic-bezier(0.25, 1, 0.5, 1), 
-              opacity 0.45s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  transition: transform 0.44s cubic-bezier(0.16, 1, 0.3, 1), 
+              opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1) !important;
   will-change: transform, opacity !important;
   backface-visibility: hidden !important;
   -webkit-backface-visibility: hidden !important;
@@ -117,9 +116,9 @@
   border-radius: 14px !important;
   overflow: hidden !important;
   background-color: #0b0b0b !important;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8) !important;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.8) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  transition: border-color 0.4s ease, box-shadow 0.4s ease !important;
+  transition: border-color 0.3s ease !important;
   transform-style: preserve-3d !important;
   -webkit-transform-style: preserve-3d !important;
   will-change: transform !important;
@@ -127,7 +126,7 @@
 
 .wishflix-3d-card.active .wishflix-3d-card__inner {
   border-color: rgba(229, 9, 20, 0.85) !important;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(229, 9, 20, 0.5) !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.95), 0 0 25px rgba(229, 9, 20, 0.45) !important;
 }
 
 .wishflix-3d-card__img {
@@ -144,7 +143,7 @@
   inset: 0 !important;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, transparent 50%, rgba(0, 0, 0, 0.4) 100%) !important;
   opacity: 0 !important;
-  transition: opacity 0.4s ease !important;
+  transition: opacity 0.3s ease !important;
   pointer-events: none !important;
 }
 
@@ -157,9 +156,7 @@
   position: absolute !important;
   top: 0.75rem !important;
   right: 0.75rem !important;
-  background: rgba(0, 0, 0, 0.82) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+  background: rgba(12, 12, 12, 0.92) !important;
   color: #f5c518 !important;
   font-size: 0.8rem !important;
   font-weight: 800 !important;
