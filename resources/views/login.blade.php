@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'WishFlix - Connexion')
+@section('title', 'WishFlix — S\'identifier')
 
 @section('styles')
     @vite(['resources/css/login.css'])
@@ -8,40 +8,54 @@
 
 @section('content')
     <section class="wish-login" aria-labelledby="login-title">
-        <div class="card wish-login__card">
-            <div class="card-body">
-                <h1 id="login-title" class="card-title">Connexion</h1>
-                <p class="wish-login__intro">
-                    Connectez-vous pour protéger votre wishlist.
-                </p>
+        <div class="wish-login__card">
+            <h1 id="login-title">S'identifier</h1>
+            <p class="wish-login__intro">
+                Connectez-vous pour accéder à votre liste de jeux et vos préférences.
+            </p>
 
-                <form class="wish-login__form" method="GET" action="#" novalidate>
-                    <label class="form-control" for="email">
-                        <span class="label-text">Email</span>
-                        <input id="email" type="email" class="input input-bordered" />
+            <form class="wish-login__form" method="GET" action="#" novalidate>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-400 mb-1.5" for="email">
+                        E-mail ou numéro de mobile
                     </label>
+                    <input
+                        id="email"
+                        type="email"
+                        class="wish-login__input"
+                        placeholder="nom@exemple.com"
+                        value="demo@wishflix.com"
+                    />
+                </div>
 
-                    <label class="form-control" for="password">
-                        <span class="label-text">Mot de passe</span>
-                        <input
-                            id="password"
-                            type="password"
-                            class="input input-bordered"
-                        />
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-400 mb-1.5" for="password">
+                        Mot de passe
                     </label>
+                    <input
+                        id="password"
+                        type="password"
+                        class="wish-login__input"
+                        placeholder="••••••••"
+                        value="demo1234"
+                    />
+                </div>
 
-                    <button class="btn btn-primary" type="submit">
-                        Se connecter
-                    </button>
-                </form>
+                <button class="wish-login__btn" type="submit">
+                    S'identifier
+                </button>
+            </form>
 
-                <div class="divider"></div>
+            <div class="wish-login__demo">
+                <p class="font-bold text-white text-xs mb-1 uppercase tracking-wider text-[#E50914]">Compte de démonstration</p>
+                <p class="text-xs"><strong>Email :</strong> demo@wishflix.com</p>
+                <p class="text-xs"><strong>Mot de passe :</strong> demo1234</p>
+            </div>
 
-                <p class="wish-login__demo-title">Compte démo</p>
-                <p><strong>Email:</strong> demo@wishflix.com</p>
-                <p><strong>Mot de passe:</strong> demo1234</p>
-
-                <a class="link link-primary" href="{{ route('home') }}">Retour au catalogue</a>
+            <div class="mt-6 text-center">
+                <a class="text-xs text-neutral-400 hover:text-white underline transition-colors" href="{{ route('home') }}">
+                    ← Retourner au catalogue
+                </a>
             </div>
         </div>
     </section>

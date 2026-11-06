@@ -1,29 +1,89 @@
+/* LOGIN STYLE NETFLIX */
 .wish-login {
-  min-height: 70svh;
-  display: grid;
-  place-items: center;
-  padding-block: 1rem;
+  min-height: 90svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 1rem 3rem;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(229, 9, 20, 0.15), transparent 60%),
+    linear-gradient(180deg, rgba(20, 20, 20, 0.8) 0%, rgba(20, 20, 20, 0.95) 100%);
 }
 
 .wish-login__card {
-  width: min(100%, 28rem);
-  border: 1px solid rgb(255 255 255 / 10%);
-  background: linear-gradient(135deg, rgb(15 18 29 / 90%), rgb(13 16 26 / 75%));
+  width: 100%;
+  max-width: 28rem;
+  background-color: rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 3rem 2.5rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(10px);
+}
+
+.wish-login__card h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
 }
 
 .wish-login__intro {
-  margin-top: 0.25rem;
-  opacity: 0.85;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--netflix-gray);
 }
 
 .wish-login__form {
-  margin-top: 1rem;
-  display: grid;
-  gap: 0.75rem;
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
-.wish-login__demo-title {
-  margin-top: 0;
-  margin-bottom: 0.25rem;
+.wish-login__input {
+  width: 100%;
+  background-color: #333333;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #ffffff;
+  padding: 0.9rem 1rem;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  box-sizing: border-box;
+}
+
+.wish-login__input:focus {
+  outline: none;
+  border-color: var(--netflix-red);
+  background-color: #454545;
+}
+
+.wish-login__btn {
+  background-color: var(--netflix-red);
+  color: #ffffff;
   font-weight: 700;
+  font-size: 1rem;
+  padding: 0.9rem;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  margin-top: 0.75rem;
+}
+
+.wish-login__btn:hover {
+  background-color: var(--netflix-red-hover);
+  transform: scale(1.01);
+}
+
+.wish-login__demo {
+  margin-top: 2rem;
+  padding: 1rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.85rem;
+  color: #b3b3b3;
 }

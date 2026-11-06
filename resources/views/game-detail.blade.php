@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'WishFlix - ' . $game->title)
+@section('title', 'WishFlix — ' . $game->title)
 
 @section('styles')
     @vite(['resources/css/game-detail.css'])
@@ -10,57 +10,105 @@
     <section class="wish-detail">
         <figure class="wish-detail__backdrop">
             <img
-                src="{{ $game->cover_url }}"
+                src="https://via.assets.so/game.png?id={{ $game->id }}&q=95&w=1600&h=900&fit=cover"
                 alt="Image de couverture de {{ $game->title }}"
-                width="1600"
-                height="900"
             />
         </figure>
 
         <div class="wish-detail__veil" aria-hidden="true"></div>
 
         <div class="wish-detail__content">
-            <a class="btn btn-ghost btn-sm" href="{{ route('home') }}">Retour au catalogue</a>
+            <a class="wish-detail__back-link" href="{{ route('home') }}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+                <span>Retour au catalogue</span>
+            </a>
 
-            <p class="wish-detail__kicker">Fiche jeu</p>
+            <div class="flex items-center gap-2 mb-2">
+                <span class="text-[#E50914] font-['Bebas_Neue'] text-xl tracking-wider">WISHFLIX ORIGINAL</span>
+                <span class="text-xs text-neutral-400 font-bold uppercase tracking-widest">• FICHE OFFICIELLE</span>
+            </div>
+
             <h1 class="wish-detail__title">{{ $game->title }}</h1>
 
             <div class="wish-detail__meta">
+                <span class="wish-detail__match">
+                    {{ min(99, intval($game->rating * 20)) }}% Recommandé
+                </span>
+                <span class="px-2.5 py-0.5 rounded text-xs font-bold border border-neutral-600 text-neutral-200">
+                    {{ $game->release_year }}
+                </span>
+                <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-neutral-800 text-neutral-200">
+                    {{ $game->playtime_hours }}h de jeu
+                </span>
                 @if ($game->category)
-                    <span class="badge badge-primary">{{ $game->category->name }}</span>
+                    <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-[#E50914]/25 text-[#ff4d58] border border-[#E50914]/40">
+                        {{ $game->category->name }}
+                    </span>
                 @endif
-                <span class="badge badge-outline">{{ $game->release_year }}</span>
-                @if ($game->platforms && $game->platforms->isNotEmpty())
-                    @foreach ($game->platforms as $platform)
-                        <span class="badge badge-ghost">{{ $platform->name }}</span>
-                    @endforeach
-                @else
-                    <span class="badge badge-ghost">Non renseigné</span>
-                @endif
+                <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-neutral-800 text-[#46d369] border border-[#46d369]/30">
+                    {{ is_object($game->status) ? $game->status->value : ucfirst($game->status ?? 'Disponible') }}
+                </span>
             </div>
 
             <p class="wish-detail__description">
                 {{ $game->synopsis }}
             </p>
 
+            <!-- US2 : PLATEFORMES DU JEU -->
+            <div class="wish-detail__platforms-section">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">Plateformes disponibles :</h4>
+                <div class="flex flex-wrap gap-2">
+                    @if ($game->platforms && $game->platforms->isNotEmpty())
+                        @foreach ($game->platforms as $platform)
+                            <span class="px-3 py-1 rounded-md text-xs font-semibold bg-neutral-800/90 border border-neutral-700 text-white flex items-center gap-1.5 shadow-sm">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#E50914]"></span>
+                                {{ $platform->name }}
+                            </span>
+                        @endforeach
+                    @else
+                        <span class="text-xs text-neutral-400 italic">Non renseigné</span>
+                    @endif
+                </div>
+            </div>
+
+            <!-- FAITS / CARACTÉRISTIQUES -->
             <ul class="wish-detail__facts" aria-label="Informations sur le jeu">
-                <li>
-                    <strong>Note:</strong>
-                    {{ $game->rating }}/5
+                <li class="wish-detail__fact-item">
+                    <span class="wish-detail__fact-label">Note des joueurs</span>
+                    <span class="wish-detail__fact-value text-[#f5c518] flex items-center gap-1">
+                        ★ {{ number_format($game->rating, 1) }} <span class="text-xs font-normal text-neutral-400">/ 5</span>
+                    </span>
                 </li>
-                <li>
-                    <strong>Durée:</strong>
-                    {{ $game->playtime_hours }}h de jeu
+                <li class="wish-detail__fact-item">
+                    <span class="wish-detail__fact-label">Temps estimé</span>
+                    <span class="wish-detail__fact-value">{{ $game->playtime_hours }} heures</span>
                 </li>
-                <li>
-                    <strong>État:</strong>
-                    {{ is_object($game->status) ? $game->status->value : ucfirst($game->status ?? 'Disponible') }}
+                <li class="wish-detail__fact-item">
+                    <span class="wish-detail__fact-label">Année de sortie</span>
+                    <span class="wish-detail__fact-value">{{ $game->release_year }}</span>
+                </li>
+                <li class="wish-detail__fact-item">
+                    <span class="wish-detail__fact-label">Genre</span>
+                    <span class="wish-detail__fact-value">{{ $game->category->name ?? 'Général' }}</span>
                 </li>
             </ul>
 
             <div class="wish-detail__actions">
-                <button class="btn btn-secondary">Ajouter à la wishlist</button>
-                <a class="btn btn-outline" href="{{ route('wishlist') }}">Voir ma wishlist</a>
+                <button class="wishflix-btn-play border-0">
+                    <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    <span>Ajouter à ma wishlist</span>
+                </button>
+
+                <a class="wishflix-btn-info" href="{{ route('wishlist') }}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                    <span>Consulter ma liste</span>
+                </a>
             </div>
         </div>
     </section>

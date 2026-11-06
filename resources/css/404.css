@@ -1,14 +1,37 @@
+/* 404 STYLE NETFLIX */
 .wish-not-found {
-  min-height: 60svh;
-  display: grid;
-  place-content: center;
-  gap: 0.75rem;
-  justify-items: center;
+  min-height: 80svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  padding: 6rem 1.5rem;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(229, 9, 20, 0.12), transparent 50%),
+    radial-gradient(circle at 50% 100%, #141414, #0a0a0a);
 }
 
-.wish-not-found h1 {
-  margin: 0;
-  font-size: clamp(3rem, 14vw, 8rem);
-  line-height: 1;
+.wish-not-found__code {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(6rem, 18vw, 13rem);
+  line-height: 0.85;
+  color: var(--netflix-red);
+  letter-spacing: 0.05em;
+  text-shadow: 0 10px 40px rgba(229, 9, 20, 0.4);
+}
+
+.wish-not-found h2 {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 800;
+  margin: 1.5rem 0 0.5rem;
+  color: #ffffff;
+}
+
+.wish-not-found p {
+  color: var(--netflix-gray);
+  max-width: 32rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0 0 2rem;
 }
