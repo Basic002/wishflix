@@ -1,12 +1,34 @@
-<header class="wishflix-navbar fixed top-0 inset-x-0 z-50 transition-all duration-300" aria-label="Navigation principale">
-    <div class="wishflix-navbar__inner max-w-7xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between">
+<header class="wishflix-navbar fixed top-0 inset-x-0 z-50 transition-all duration-300" id="main-navbar" aria-label="Navigation principale">
+    <div class="wishflix-navbar__inner max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between">
         <!-- Logo et menu gauche -->
         <div class="flex items-center gap-8">
-            <a class="wishflix-brand flex items-center gap-2 group" href="{{ route('home') }}">
-                <span class="text-[#E50914] font-['Bebas_Neue'] text-3xl sm:text-4xl tracking-wider leading-none group-hover:scale-105 transition-transform">WISHFLIX</span>
+            <a class="wishflix-brand group select-none" href="{{ route('home') }}" aria-label="WishFlix Accueil">
+                <!-- Emblème W stylized gaming Netflix -->
+                <div class="wishflix-logo-icon">
+                    <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="wfGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ff333d" />
+                                <stop offset="100%" stop-color="#ab050d" />
+                            </linearGradient>
+                            <linearGradient id="wfGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3" />
+                                <stop offset="100%" stop-color="#000000" stop-opacity="0.35" />
+                            </linearGradient>
+                        </defs>
+                        <rect width="36" height="36" rx="9" fill="#181818" stroke="rgba(229, 9, 20, 0.5)" stroke-width="1.5" />
+                        <path d="M7 9.5L12.5 26.5L18 15.5L23.5 26.5L29 9.5H24.5L21 21L18 12.5L15 21L11.5 9.5H7Z" fill="url(#wfGrad1)" />
+                        <path d="M7 9.5L12.5 26.5L18 15.5L23.5 26.5L29 9.5H24.5L21 21L18 12.5L15 21L11.5 9.5H7Z" fill="url(#wfGrad2)" />
+                    </svg>
+                </div>
+
+                <div class="wishflix-logo-text-wrapper">
+                    <span class="wishflix-logo-text">WISHFLIX</span>
+                    <span class="wishflix-logo-glow" aria-hidden="true">WISHFLIX</span>
+                </div>
             </a>
 
-            <nav class="hidden md:flex items-center gap-5 text-sm font-medium" aria-label="Liens principaux">
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium" aria-label="Liens principaux">
                 <a class="wishflix-navlink {{ request()->routeIs('home') ? 'wishflix-navlink--active' : '' }}" href="{{ route('home') }}">
                     Accueil
                 </a>

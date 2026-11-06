@@ -10,14 +10,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- DaisyUI & Tailwind CSS -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/daisyui@5"
-      rel="stylesheet"
-      type="text/css"
-    />
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    
     @vite(['resources/css/app.css'])
     @yield('styles')
   </head>
@@ -43,5 +35,22 @@
         </div>
       </footer>
     </div>
+
+    <!-- Script global pour la navbar réactive au scroll -->
+    <script>
+      (function() {
+        const nav = document.getElementById('main-navbar');
+        if (!nav) return;
+        const handleScroll = () => {
+          if (window.scrollY > 25) {
+            nav.classList.add('scrolled');
+          } else {
+            nav.classList.remove('scrolled');
+          }
+        };
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        handleScroll();
+      })();
+    </script>
   </body>
 </html>

@@ -4,6 +4,7 @@
             src="{{ $game->cover_url }}"
             alt="Affiche de {{ $game->title }}"
             loading="lazy"
+            decoding="async"
         />
         <div class="game-card__overlay"></div>
 

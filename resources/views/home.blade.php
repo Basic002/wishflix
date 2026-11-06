@@ -7,94 +7,121 @@
 @endsection
 
 @section('content')
-    <!-- 1. GRAND CARROUSEL HERO INTERACTIF STYLE NETFLIX -->
-    <section class="wishflix-hero-carousel" id="hero-carousel" aria-label="Jeux à la une">
-        <div class="wishflix-carousel__track">
-            @foreach ($featuredGames as $index => $game)
-                <div class="wishflix-carousel__slide {{ $index === 0 ? 'active' : '' }}" data-slide="{{ $index }}">
-                    <figure class="wishflix-carousel__backdrop">
-                        <img
-                            src="{{ $game->hero_backdrop }}"
-                            alt="Bannière de {{ $game->title }}"
-                            loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
-                        />
-                    </figure>
+    <!-- 1. GRAND CARROUSEL 3D IMMERSIF (COVERFLOW 3D PERSPECTIVE) -->
+    <section class="wishflix-3d-hero" id="hero-3d-carousel" aria-label="Sélection 3D des jeux tendance">
+        <!-- Fond d'ambiance dynamique flouté réagissant au jeu actif -->
+        <div class="wishflix-3d-hero__ambient" id="ambient-backdrop" style="background-image: url('{{ $featuredGames[0]->hero_backdrop }}');"></div>
+        <div class="wishflix-3d-hero__vignette" aria-hidden="true"></div>
 
-                    <div class="wishflix-carousel__veil" aria-hidden="true"></div>
-
-                    <div class="wishflix-carousel__content">
-                        <div class="wishflix-carousel__badge">
-                            <span class="wishflix-carousel__n">W</span>
-                            <span>ORIGINAL WISHFLIX • N°{{ $index + 1 }} DU TOP 10 AUJOURD'HUI</span>
-                        </div>
-
-                        <h1 class="wishflix-carousel__title">
-                            {{ $game->title }}
-                        </h1>
-
-                        <div class="wishflix-carousel__meta">
-                            <span class="text-[#46d369] font-extrabold text-sm tracking-wide flex items-center gap-1">
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
-                                {{ min(99, intval($game->rating * 20)) }}% Recommandé
-                            </span>
-                            <span class="px-2.5 py-0.5 rounded text-xs font-bold border border-neutral-600 text-neutral-300">
-                                {{ $game->release_year }}
-                            </span>
-                            <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-neutral-900/80 text-neutral-200">
-                                {{ $game->playtime_hours }}h de jeu
-                            </span>
-                            @if ($game->category)
-                                <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-[#E50914]/25 border border-[#E50914]/50 text-[#ff4d58]">
-                                    {{ $game->category->name }}
-                                </span>
-                            @endif
-                            <span class="text-xs text-[#f5c518] font-bold flex items-center gap-1">
-                                ★ {{ number_format($game->rating, 1) }} / 5
-                            </span>
-                        </div>
-
-                        <p class="wishflix-carousel__desc">
-                            {{ $game->synopsis }}
-                        </p>
-
-                        <div class="wishflix-carousel__actions">
-                            <a class="wishflix-btn-play" href="{{ route('games.show', $game->id) }}">
-                                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                                    <path d="M8 5v14l11-7z"/>
-                                </svg>
-                                <span>Voir la fiche</span>
-                            </a>
-
-                            <a class="wishflix-btn-info" href="{{ route('wishlist') }}">
-                                <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                                </svg>
-                                <span>Ajouter à ma liste</span>
-                            </a>
+        <!-- Scène 3D avec perspective -->
+        <div class="wishflix-3d-stage" id="stage-3d">
+            <div class="wishflix-3d-track" id="track-3d">
+                @foreach ($featuredGames as $index => $game)
+                    <div class="wishflix-3d-card {{ $index === 0 ? 'active' : '' }}"
+                         data-index="{{ $index }}"
+                         data-backdrop="{{ $game->hero_backdrop }}"
+                         data-title="{{ $game->title }}"
+                         data-rank="{{ $index + 1 }}"
+                         data-rating="{{ number_format($game->rating, 1) }}"
+                         data-match="{{ min(99, intval($game->rating * 20)) }}"
+                         data-year="{{ $game->release_year }}"
+                         data-hours="{{ $game->playtime_hours }}"
+                         data-category="{{ $game->category->name ?? 'Jeu' }}"
+                         data-synopsis="{{ $game->synopsis }}"
+                         data-url="{{ route('games.show', $game->id) }}"
+                         role="button"
+                         tabindex="0"
+                         aria-label="{{ $game->title }}">
+                         
+                        <div class="wishflix-3d-card__inner">
+                            <img
+                                src="{{ $game->cover_url }}"
+                                alt="Affiche 3D de {{ $game->title }}"
+                                class="wishflix-3d-card__img"
+                                loading="{{ $index < 3 ? 'eager' : 'lazy' }}"
+                            />
+                            <div class="wishflix-3d-card__shine"></div>
+                            
+                            <div class="wishflix-3d-card__badge">
+                                ★ {{ number_format($game->rating, 1) }}
+                            </div>
+                            
+                            <div class="wishflix-3d-card__rank">
+                                #{{ $index + 1 }}
+                            </div>
                         </div>
                     </div>
-                </div>
-            @endforeach
+                @endforeach
+            </div>
+
+            <!-- Flèches de navigation 3D -->
+            <button class="wishflix-3d-nav wishflix-3d-nav--prev" id="btn-3d-prev" aria-label="Jeu précédent">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+            </button>
+
+            <button class="wishflix-3d-nav wishflix-3d-nav--next" id="btn-3d-next" aria-label="Jeu suivant">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                </svg>
+            </button>
         </div>
 
-        <!-- Flèches de contrôle -->
-        <button class="wishflix-carousel__btn wishflix-carousel__btn--prev" id="carousel-prev" aria-label="Jeu précédent">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-            </svg>
-        </button>
+        <!-- Panneau d'informations dynamiques synchronisé avec le jeu 3D actif -->
+        <div class="wishflix-3d-info" id="info-3d">
+            <div class="wishflix-3d-info__badge" id="info-rank">
+                <span class="wishflix-3d-info__n">W</span>
+                <span id="info-rank-text">ORIGINAL WISHFLIX • N°1 DU TOP AUJOURD'HUI</span>
+            </div>
 
-        <button class="wishflix-carousel__btn wishflix-carousel__btn--next" id="carousel-next" aria-label="Jeu suivant">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-            </svg>
-        </button>
+            <h1 class="wishflix-3d-info__title" id="info-title">
+                {{ $featuredGames[0]->title }}
+            </h1>
 
-        <!-- Indicateurs / Barres de progression -->
-        <div class="wishflix-carousel__dots" id="carousel-dots">
-            @foreach ($featuredGames as $index => $game)
-                <button class="wishflix-carousel__dot {{ $index === 0 ? 'active' : '' }}" data-index="{{ $index }}" aria-label="Aller au jeu {{ $index + 1 }}"></button>
-            @endforeach
+            <div class="wishflix-3d-info__meta" id="info-meta">
+                <span class="text-[#46d369] font-black text-sm flex items-center gap-1" id="info-match">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+                    <span id="info-match-val">{{ min(99, intval($featuredGames[0]->rating * 20)) }}% Recommandé</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded text-xs font-bold border border-neutral-600 text-neutral-300" id="info-year">
+                    {{ $featuredGames[0]->release_year }}
+                </span>
+                <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-neutral-900/80 text-neutral-200" id="info-hours">
+                    {{ $featuredGames[0]->playtime_hours }}h de jeu
+                </span>
+                <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-[#E50914]/25 border border-[#E50914]/50 text-[#ff4d58]" id="info-cat">
+                    {{ $featuredGames[0]->category->name ?? 'Action' }}
+                </span>
+                <span class="text-xs text-[#f5c518] font-bold flex items-center gap-1" id="info-rating">
+                    ★ {{ number_format($featuredGames[0]->rating, 1) }} / 5
+                </span>
+            </div>
+
+            <p class="wishflix-3d-info__desc" id="info-desc">
+                {{ $featuredGames[0]->synopsis }}
+            </p>
+
+            <div class="wishflix-3d-info__actions">
+                <a class="wishflix-btn-play" id="info-link" href="{{ route('games.show', $featuredGames[0]->id) }}">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span>Voir la fiche du jeu</span>
+                </a>
+
+                <a class="wishflix-btn-info" href="{{ route('wishlist') }}">
+                    <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    <span>Ajouter à ma liste</span>
+                </a>
+            </div>
+
+            <!-- Indicateurs / Points de progression 3D -->
+            <div class="wishflix-3d-dots" id="dots-3d">
+                @foreach ($featuredGames as $index => $game)
+                    <button class="wishflix-3d-dot {{ $index === 0 ? 'active' : '' }}" data-index="{{ $index }}" aria-label="Aller au jeu {{ $index + 1 }}"></button>
+                @endforeach
+            </div>
         </div>
     </section>
 
@@ -102,12 +129,12 @@
     <section class="wishflix-row" aria-labelledby="row-trending">
         <div class="wishflix-row__header">
             <h2 class="wishflix-row__title" id="row-trending">
-                <span>🔥 Tendances Actuelles</span>
+                <span> Tendances Actuelles</span>
                 <span class="wishflix-row__arrow">›</span>
             </h2>
             <div class="flex items-center gap-2">
-                <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-trending-slider', -400)">‹</button>
-                <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-trending-slider', 400)">›</button>
+                <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-trending-slider', -400)" aria-label="Défiler vers la gauche">‹</button>
+                <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-trending-slider', 400)" aria-label="Défiler vers la droite">›</button>
             </div>
         </div>
 
@@ -123,12 +150,12 @@
         <section class="wishflix-row" aria-labelledby="row-rpg">
             <div class="wishflix-row__header">
                 <h2 class="wishflix-row__title" id="row-rpg">
-                    <span>⚔️ Les Meilleurs Jeux de Rôle (RPG)</span>
+                    <span> Les Meilleurs Jeux de Rôle (RPG)</span>
                     <span class="wishflix-row__arrow">›</span>
                 </h2>
                 <div class="flex items-center gap-2">
-                    <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-rpg-slider', -400)">‹</button>
-                    <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-rpg-slider', 400)">›</button>
+                    <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-rpg-slider', -400)" aria-label="Défiler vers la gauche">‹</button>
+                    <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-rpg-slider', 400)" aria-label="Défiler vers la droite">›</button>
                 </div>
             </div>
 
@@ -145,12 +172,12 @@
         <section class="wishflix-row" aria-labelledby="row-action">
             <div class="wishflix-row__header">
                 <h2 class="wishflix-row__title" id="row-action">
-                    <span>💥 Action Intense & Combats</span>
+                    <span> Action Intense & Combats</span>
                     <span class="wishflix-row__arrow">›</span>
                 </h2>
                 <div class="flex items-center gap-2">
-                    <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-action-slider', -400)">‹</button>
-                    <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-action-slider', 400)">›</button>
+                    <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-action-slider', -400)" aria-label="Défiler vers la gauche">‹</button>
+                    <button class="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors" onclick="scrollRow('row-action-slider', 400)" aria-label="Défiler vers la droite">›</button>
                 </div>
             </div>
 
@@ -163,7 +190,7 @@
     @endif
 
     <!-- 5. SECTION CATALOGUE COMPLET AVEC RECHERCHE ET FILTRE EN TEMPS RÉEL -->
-    <section class="wish-section mt-14" aria-labelledby="catalogue-title">
+    <section class="wish-section" aria-labelledby="catalogue-title">
         <header class="wish-section__header">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
@@ -171,7 +198,7 @@
                         Tout le Catalogue
                     </h2>
                     <p class="wish-section__subtitle">
-                        Recherche instantanée et filtres parmi l'intégralité des titres
+                        Explorez tous les titres disponibles dans notre collection
                     </p>
                 </div>
 
@@ -206,7 +233,7 @@
             </div>
         </header>
 
-        <!-- Grille complète des jeux avec data-attributes pour filtrage JS instantané -->
+        <!-- Grille complète des jeux -->
         <div class="wish-home__grid" id="catalogue-grid">
             @forelse ($games as $game)
                 <div class="catalog-item" data-title="{{ strtolower($game->title) }}" data-category="{{ strtolower($game->category->name ?? '') }}">
@@ -224,70 +251,281 @@
         </div>
     </section>
 
-    <!-- SCRIPTS POUR L'EXPÉRIENCE INTERACTIVE NETFLIX -->
+    <!-- SCRIPTS POUR L'EXPÉRIENCE 3D & INTERACTIVITÉ -->
     <script>
-        // 1. CARROUSEL HERO
+        // 1. MOTEUR DU CARROUSEL 3D (COVERFLOW PERSPECTIVE)
         (function() {
-            const slides = document.querySelectorAll('.wishflix-carousel__slide');
-            const dots = document.querySelectorAll('.wishflix-carousel__dot');
-            const prevBtn = document.getElementById('carousel-prev');
-            const nextBtn = document.getElementById('carousel-next');
-            const container = document.getElementById('hero-carousel');
-            
-            if (!slides.length) return;
+            const cards = Array.from(document.querySelectorAll('.wishflix-3d-card'));
+            const dots = Array.from(document.querySelectorAll('.wishflix-3d-dot'));
+            const prevBtn = document.getElementById('btn-3d-prev');
+            const nextBtn = document.getElementById('btn-3d-next');
+            const container = document.getElementById('hero-3d-carousel');
+            const ambient = document.getElementById('ambient-backdrop');
 
-            let currentIndex = 0;
-            let autoPlayTimer = null;
+            // Éléments du panneau d'information
+            const infoRankText = document.getElementById('info-rank-text');
+            const infoTitle = document.getElementById('info-title');
+            const infoMatchVal = document.getElementById('info-match-val');
+            const infoYear = document.getElementById('info-year');
+            const infoHours = document.getElementById('info-hours');
+            const infoCat = document.getElementById('info-cat');
+            const infoRating = document.getElementById('info-rating');
+            const infoDesc = document.getElementById('info-desc');
+            const infoLink = document.getElementById('info-link');
 
-            function goToSlide(index) {
-                slides[currentIndex].classList.remove('active');
-                dots[currentIndex]?.classList.remove('active');
+            if (!cards.length) return;
 
-                currentIndex = (index + slides.length) % slides.length;
+            let activeIndex = 0;
+            let autoTimer = null;
+            const count = cards.length;
 
-                slides[currentIndex].classList.add('active');
-                dots[currentIndex]?.classList.add('active');
+            function update3DLayout() {
+                const isMobile = window.innerWidth <= 640;
+                const spacing = isMobile ? 140 : 250;
+                const zStep = isMobile ? -80 : -140;
+
+                cards.forEach((card, idx) => {
+                    // Calcul de la distance relative avec enveloppement modulo (-floor(count/2) .. +floor(count/2))
+                    let diff = idx - activeIndex;
+                    while (diff > count / 2) diff -= count;
+                    while (diff < -count / 2) diff += count;
+
+                    card.classList.remove('active');
+
+                    if (diff === 0) {
+                        // Carte active au premier plan avec élévation Z et éclairage
+                        card.classList.add('active');
+                        card.style.transform = `translateX(0px) translateZ(${isMobile ? 80 : 160}px) rotateY(0deg) scale(1.06)`;
+                        card.style.opacity = '1';
+                        card.style.zIndex = '10';
+                        card.style.filter = 'none';
+                        card.style.pointerEvents = 'auto';
+
+                        // Synchronisation des informations
+                        const title = card.getAttribute('data-title');
+                        const rank = card.getAttribute('data-rank');
+                        const rating = card.getAttribute('data-rating');
+                        const match = card.getAttribute('data-match');
+                        const year = card.getAttribute('data-year');
+                        const hours = card.getAttribute('data-hours');
+                        const cat = card.getAttribute('data-category');
+                        const desc = card.getAttribute('data-synopsis');
+                        const url = card.getAttribute('data-url');
+                        const backdrop = card.getAttribute('data-backdrop');
+
+                        if (infoTitle) infoTitle.textContent = title;
+                        if (infoRankText) infoRankText.textContent = `ORIGINAL WISHFLIX • N°${rank} DU TOP AUJOURD'HUI`;
+                        if (infoMatchVal) infoMatchVal.textContent = `${match}% Recommandé`;
+                        if (infoYear) infoYear.textContent = year;
+                        if (infoHours) infoHours.textContent = `${hours}h de jeu`;
+                        if (infoCat) infoCat.textContent = cat;
+                        if (infoRating) infoRating.textContent = `★ ${rating} / 5`;
+                        if (infoDesc) infoDesc.textContent = desc;
+                        if (infoLink) infoLink.setAttribute('href', url);
+
+                        if (ambient && backdrop) {
+                            ambient.style.backgroundImage = `url('${backdrop}')`;
+                        }
+                    } else if (Math.abs(diff) === 1) {
+                        // Cartes adjacentes (gauche / droite) inclinées en 3D
+                        const dir = diff > 0 ? 1 : -1;
+                        const angle = dir * (isMobile ? -30 : -38);
+                        const posX = dir * spacing;
+                        card.style.transform = `translateX(${posX}px) translateZ(0px) rotateY(${angle}deg) scale(0.88)`;
+                        card.style.opacity = '0.78';
+                        card.style.zIndex = '8';
+                        card.style.filter = 'brightness(0.65)';
+                        card.style.pointerEvents = 'auto';
+                    } else if (Math.abs(diff) === 2) {
+                        // Deuxième rangée arrière
+                        const dir = diff > 0 ? 1 : -1;
+                        const angle = dir * (isMobile ? -42 : -52);
+                        const posX = dir * (spacing * 1.75);
+                        card.style.transform = `translateX(${posX}px) translateZ(${zStep}px) rotateY(${angle}deg) scale(0.74)`;
+                        card.style.opacity = '0.45';
+                        card.style.zIndex = '6';
+                        card.style.filter = 'brightness(0.4)';
+                        card.style.pointerEvents = 'auto';
+                    } else {
+                        // Cartes lointaines cachées dans la perspective
+                        const dir = diff > 0 ? 1 : -1;
+                        const posX = dir * (spacing * 2.3);
+                        card.style.transform = `translateX(${posX}px) translateZ(${zStep * 1.8}px) rotateY(${dir * -60}deg) scale(0.55)`;
+                        card.style.opacity = '0';
+                        card.style.zIndex = '1';
+                        card.style.pointerEvents = 'none';
+                    }
+                });
+
+                // Indicateurs dots
+                dots.forEach((dot, dIdx) => {
+                    dot.classList.toggle('active', dIdx === activeIndex);
+                });
             }
 
-            function nextSlide() {
-                goToSlide(currentIndex + 1);
+            // Variables de tilt déclarées avant goTo
+            let currentTiltX = 0;
+            let currentTiltY = 0;
+            let targetTiltX = 0;
+            let targetTiltY = 0;
+            let isHoveringActive = false;
+            const MAX_TILT_X = 11;  // Limite verticale dynamique : 11 degrés max
+            const MAX_TILT_Y = 16;  // Limite horizontale dynamique : 16 degrés max
+
+            function goTo(index) {
+                activeIndex = (index + count) % count;
+                currentTiltX = 0;
+                currentTiltY = 0;
+                targetTiltX = 0;
+                targetTiltY = 0;
+                isHoveringActive = false;
+                update3DLayout();
             }
 
-            function prevSlide() {
-                goToSlide(currentIndex - 1);
+            function next() {
+                goTo(activeIndex + 1);
             }
 
-            function startAutoPlay() {
-                stopAutoPlay();
-                autoPlayTimer = setInterval(nextSlide, 6000);
+            function prev() {
+                goTo(activeIndex - 1);
             }
 
-            function stopAutoPlay() {
-                if (autoPlayTimer) clearInterval(autoPlayTimer);
-            }
-
-            prevBtn?.addEventListener('click', () => {
-                prevSlide();
-                startAutoPlay();
-            });
-
-            nextBtn?.addEventListener('click', () => {
-                nextSlide();
-                startAutoPlay();
-            });
-
-            dots.forEach(dot => {
-                dot.addEventListener('click', () => {
-                    const idx = parseInt(dot.getAttribute('data-index'), 10);
-                    goToSlide(idx);
-                    startAutoPlay();
+            // Clic sur une carte pour la placer au centre
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const idx = parseInt(this.getAttribute('data-index'), 10);
+                    if (idx === activeIndex) {
+                        // Si déjà active, redirection vers la fiche
+                        const url = this.getAttribute('data-url');
+                        if (url) window.location.href = url;
+                    } else {
+                        goTo(idx);
+                    }
                 });
             });
 
-            container?.addEventListener('mouseenter', stopAutoPlay);
-            container?.addEventListener('mouseleave', startAutoPlay);
+            // Boutons de navigation
+            nextBtn?.addEventListener('click', () => { next(); resetAuto(); });
+            prevBtn?.addEventListener('click', () => { prev(); resetAuto(); });
 
-            startAutoPlay();
+            // Points de navigation
+            dots.forEach(dot => {
+                dot.addEventListener('click', function() {
+                    const idx = parseInt(this.getAttribute('data-index'), 10);
+                    goTo(idx);
+                    resetAuto();
+                });
+            });
+
+            // Navigation au clavier (flèches gauche / droite)
+            window.addEventListener('keydown', (e) => {
+                if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                if (e.key === 'ArrowLeft') { prev(); resetAuto(); }
+                if (e.key === 'ArrowRight') { next(); resetAuto(); }
+            });
+
+            // Animation d'inclinaison 3D holographique strictement limitée et fluide (impossible de se retourner)
+            const stage = document.getElementById('stage-3d');
+            stage?.addEventListener('mousemove', (e) => {
+                const activeCard = document.querySelector('.wishflix-3d-card.active');
+                if (!activeCard) {
+                    targetTiltX = 0;
+                    targetTiltY = 0;
+                    isHoveringActive = false;
+                    return;
+                }
+
+                const rect = activeCard.getBoundingClientRect();
+                const cardCenterX = rect.left + rect.width / 2;
+                const cardCenterY = rect.top + rect.height / 2;
+
+                const distX = e.clientX - cardCenterX;
+                const distY = e.clientY - cardCenterY;
+
+                // Zone d'action élargie pour un suivi naturel et continu
+                const inZoneX = Math.abs(distX) <= rect.width * 1.6;
+                const inZoneY = Math.abs(distY) <= rect.height * 1.3;
+
+                if (inZoneX && inZoneY) {
+                    isHoveringActive = true;
+                    // Ratio fluide et progressif
+                    const ratioX = Math.max(-1, Math.min(1, distX / (rect.width * 0.85)));
+                    const ratioY = Math.max(-1, Math.min(1, distY / (rect.height * 0.85)));
+
+                    // Inclinaison réactive et fluide
+                    targetTiltX = -ratioY * MAX_TILT_X;
+                    targetTiltY = ratioX * MAX_TILT_Y;
+                } else {
+                    isHoveringActive = false;
+                    targetTiltX = 0;
+                    targetTiltY = 0;
+                }
+            });
+
+            stage?.addEventListener('mouseleave', () => {
+                isHoveringActive = false;
+                targetTiltX = 0;
+                targetTiltY = 0;
+            });
+
+            // Boucle de rendu fluide à 60fps (Lerp Damping snappier)
+            function renderTiltLoop() {
+                currentTiltX += (targetTiltX - currentTiltX) * 0.22;
+                currentTiltY += (targetTiltY - currentTiltY) * 0.22;
+
+                const activeCard = document.querySelector('.wishflix-3d-card.active');
+                if (activeCard) {
+                    const isMobile = window.innerWidth <= 640;
+                    const zVal = isMobile ? 80 : 160;
+
+                    // Clamping de sécurité absolu : empêche rigoureusement l'image de se retourner
+                    const finalX = Math.max(-MAX_TILT_X, Math.min(MAX_TILT_X, currentTiltX));
+                    const finalY = Math.max(-MAX_TILT_Y, Math.min(MAX_TILT_Y, currentTiltY));
+
+                    activeCard.style.transform = `translateX(0px) translateZ(${zVal}px) rotateX(${finalX.toFixed(2)}deg) rotateY(${finalY.toFixed(2)}deg) scale(1.06)`;
+
+                    const shine = activeCard.querySelector('.wishflix-3d-card__shine');
+                    if (shine) {
+                        if (isHoveringActive) {
+                            const pctX = 50 + (finalY / MAX_TILT_Y) * 35;
+                            const pctY = 50 - (finalX / MAX_TILT_X) * 35;
+                            shine.style.opacity = '1';
+                            shine.style.background = `radial-gradient(circle at ${pctX}% ${pctY}%, rgba(255,255,255,0.26) 0%, transparent 65%)`;
+                        } else {
+                            shine.style.opacity = '0';
+                        }
+                    }
+                }
+                requestAnimationFrame(renderTiltLoop);
+            }
+            requestAnimationFrame(renderTiltLoop);
+
+            // Défilement automatique avec pause au survol
+            function startAuto() {
+                if (autoTimer) clearInterval(autoTimer);
+                autoTimer = setInterval(next, 5000);
+            }
+
+            function stopAuto() {
+                if (autoTimer) {
+                    clearInterval(autoTimer);
+                    autoTimer = null;
+                }
+            }
+
+            function resetAuto() {
+                stopAuto();
+                startAuto();
+            }
+
+            container?.addEventListener('mouseenter', stopAuto);
+            container?.addEventListener('mouseleave', startAuto);
+
+            window.addEventListener('resize', update3DLayout);
+
+            // Initialisation
+            update3DLayout();
+            startAuto();
         })();
 
         // 2. SCROLL HORIZONTAL DES RANGÉES
