@@ -288,10 +288,12 @@
             let activeIndex = 0;
             let autoTimer = null;
             const count = cards.length;
+            let isTransitioning = false;
+            let transitionTimeout = null;
 
             function update3DLayout() {
                 const isMobile = window.innerWidth <= 640;
-                const spacing = isMobile ? 140 : 250;
+                const spacing = isMobile ? 140 : 255;
                 const zStep = isMobile ? -80 : -140;
 
                 cards.forEach((card, idx) => {
@@ -303,12 +305,11 @@
                     card.classList.remove('active');
 
                     if (diff === 0) {
-                        // Carte active au premier plan avec élévation Z et éclairage
+                        // Carte active au premier plan avec élévation Z fluide sans filtre lourd
                         card.classList.add('active');
-                        card.style.transform = `translateX(0px) translateZ(${isMobile ? 80 : 160}px) rotateY(0deg) scale(1.06)`;
+                        card.style.transform = `translate3d(0px, 0px, ${isMobile ? 80 : 160}px) rotateY(0deg) scale(1.06)`;
                         card.style.opacity = '1';
                         card.style.zIndex = '10';
-                        card.style.filter = 'none';
                         card.style.pointerEvents = 'auto';
 
                         // Synchronisation des informations
@@ -334,7 +335,9 @@
                         if (infoLink) infoLink.setAttribute('href', url);
 
                         if (ambient && backdrop) {
-                            ambient.style.backgroundImage = `url('${backdrop}')`;
+                            requestAnimationFrame(() => {
+                                ambient.style.backgroundImage = `url('${backdrop}')`;
+                            });
                         }
 
                         // Mise à jour du bouton wishlist héro
@@ -346,34 +349,39 @@
                             const isWished = cardBtn && cardBtn.classList.contains('active');
                             updateHeroWishlistBtn(isWished);
                         }
-                    } else if (Math.abs(diff) === 1) {
-                        // Cartes adjacentes (gauche / droite) inclinées en 3D
-                        const dir = diff > 0 ? 1 : -1;
-                        const angle = dir * (isMobile ? -30 : -38);
-                        const posX = dir * spacing;
-                        card.style.transform = `translateX(${posX}px) translateZ(0px) rotateY(${angle}deg) scale(0.88)`;
-                        card.style.opacity = '0.78';
-                        card.style.zIndex = '8';
-                        card.style.filter = 'brightness(0.65)';
-                        card.style.pointerEvents = 'auto';
-                    } else if (Math.abs(diff) === 2) {
-                        // Deuxième rangée arrière
-                        const dir = diff > 0 ? 1 : -1;
-                        const angle = dir * (isMobile ? -42 : -52);
-                        const posX = dir * (spacing * 1.75);
-                        card.style.transform = `translateX(${posX}px) translateZ(${zStep}px) rotateY(${angle}deg) scale(0.74)`;
-                        card.style.opacity = '0.45';
-                        card.style.zIndex = '6';
-                        card.style.filter = 'brightness(0.4)';
-                        card.style.pointerEvents = 'auto';
                     } else {
-                        // Cartes lointaines cachées dans la perspective
-                        const dir = diff > 0 ? 1 : -1;
-                        const posX = dir * (spacing * 2.3);
-                        card.style.transform = `translateX(${posX}px) translateZ(${zStep * 1.8}px) rotateY(${dir * -60}deg) scale(0.55)`;
-                        card.style.opacity = '0';
-                        card.style.zIndex = '1';
-                        card.style.pointerEvents = 'none';
+                        const nonActiveInner = card.querySelector('.wishflix-3d-card__inner');
+                        if (nonActiveInner && nonActiveInner.style.transform) {
+                            nonActiveInner.style.transform = '';
+                        }
+
+                        if (Math.abs(diff) === 1) {
+                            // Cartes adjacentes (gauche / droite) inclinées en 3D
+                            const dir = diff > 0 ? 1 : -1;
+                            const angle = dir * (isMobile ? -28 : -35);
+                            const posX = dir * spacing;
+                            card.style.transform = `translate3d(${posX}px, 0px, 0px) rotateY(${angle}deg) scale(0.88)`;
+                            card.style.opacity = '0.78';
+                            card.style.zIndex = '8';
+                            card.style.pointerEvents = 'auto';
+                        } else if (Math.abs(diff) === 2) {
+                            // Deuxième rangée arrière
+                            const dir = diff > 0 ? 1 : -1;
+                            const angle = dir * (isMobile ? -40 : -48);
+                            const posX = dir * (spacing * 1.75);
+                            card.style.transform = `translate3d(${posX}px, 0px, ${zStep}px) rotateY(${angle}deg) scale(0.74)`;
+                            card.style.opacity = '0.45';
+                            card.style.zIndex = '6';
+                            card.style.pointerEvents = 'auto';
+                        } else {
+                            // Cartes lointaines cachées dans la perspective
+                            const dir = diff > 0 ? 1 : -1;
+                            const posX = dir * (spacing * 2.3);
+                            card.style.transform = `translate3d(${posX}px, 0px, ${zStep * 1.8}px) rotateY(${dir * -60}deg) scale(0.55)`;
+                            card.style.opacity = '0';
+                            card.style.zIndex = '1';
+                            card.style.pointerEvents = 'none';
+                        }
                     }
                 });
 
@@ -383,23 +391,58 @@
                 });
             }
 
-            // Variables de tilt déclarées avant goTo
+            // Variables de tilt découplées pour 60fps sans saccade
             let currentTiltX = 0;
             let currentTiltY = 0;
             let targetTiltX = 0;
             let targetTiltY = 0;
             let isHoveringActive = false;
-            const MAX_TILT_X = 11;  // Limite verticale dynamique : 11 degrés max
-            const MAX_TILT_Y = 16;  // Limite horizontale dynamique : 16 degrés max
+            let tiltRafId = null;
+            const MAX_TILT_X = 11;  // Limite verticale : 11 degrés max
+            const MAX_TILT_Y = 16;  // Limite horizontale : 16 degrés max
+
+            // Préchargement immédiat des affiches de fond pour un défilement 100% instantané
+            cards.forEach(card => {
+                const backdrop = card.getAttribute('data-backdrop');
+                if (backdrop) {
+                    const preloadImg = new Image();
+                    preloadImg.src = backdrop;
+                }
+            });
 
             function goTo(index) {
+                if (isTransitioning) return;
+                isTransitioning = true;
+
+                // Réinitialisation douce de l'inclinaison sur la carte active sortante
+                const currentActiveInner = document.querySelector('.wishflix-3d-card.active .wishflix-3d-card__inner');
+                if (currentActiveInner) {
+                    currentActiveInner.style.transition = 'transform 0.3s ease';
+                    currentActiveInner.style.transform = 'rotateX(0deg) rotateY(0deg)';
+                }
+                const currentShine = document.querySelector('.wishflix-3d-card.active .wishflix-3d-card__shine');
+                if (currentShine) currentShine.style.opacity = '0';
+
                 activeIndex = (index + count) % count;
                 currentTiltX = 0;
                 currentTiltY = 0;
                 targetTiltX = 0;
                 targetTiltY = 0;
                 isHoveringActive = false;
+                if (tiltRafId) {
+                    cancelAnimationFrame(tiltRafId);
+                    tiltRafId = null;
+                }
+
                 update3DLayout();
+
+                if (transitionTimeout) clearTimeout(transitionTimeout);
+                transitionTimeout = setTimeout(() => {
+                    isTransitioning = false;
+                    // Déverrouillage de la transition sur le conteneur intérieur pour un tilt instantané
+                    const newActiveInner = document.querySelector('.wishflix-3d-card.active .wishflix-3d-card__inner');
+                    if (newActiveInner) newActiveInner.style.transition = '';
+                }, 380);
             }
 
             function next() {
@@ -444,30 +487,25 @@
                 if (e.key === 'ArrowRight') { next(); resetAuto(); }
             });
 
-            // Animation d'inclinaison 3D holographique ultra-légère à la demande (0% CPU au repos)
-            let tiltRafId = null;
-
+            // Animation d'inclinaison 3D holographique ultra-fluide sur l'élément intérieur (ne perturbe pas le carrousel)
             function renderTiltStep() {
-                currentTiltX += (targetTiltX - currentTiltX) * 0.35;
-                currentTiltY += (targetTiltY - currentTiltY) * 0.35;
+                currentTiltX += (targetTiltX - currentTiltX) * 0.28;
+                currentTiltY += (targetTiltY - currentTiltY) * 0.28;
 
-                const activeCard = document.querySelector('.wishflix-3d-card.active');
-                if (activeCard) {
-                    const isMobile = window.innerWidth <= 640;
-                    const zVal = isMobile ? 80 : 160;
-
+                const activeInner = document.querySelector('.wishflix-3d-card.active .wishflix-3d-card__inner');
+                if (activeInner) {
                     const finalX = Math.max(-MAX_TILT_X, Math.min(MAX_TILT_X, currentTiltX));
                     const finalY = Math.max(-MAX_TILT_Y, Math.min(MAX_TILT_Y, currentTiltY));
 
-                    activeCard.style.transform = `translate3d(0px, 0px, ${zVal}px) rotateX(${finalX.toFixed(2)}deg) rotateY(${finalY.toFixed(2)}deg) scale(1.06)`;
+                    activeInner.style.transform = `rotateX(${finalX.toFixed(2)}deg) rotateY(${finalY.toFixed(2)}deg)`;
 
-                    const shine = activeCard.querySelector('.wishflix-3d-card__shine');
+                    const shine = activeInner.querySelector('.wishflix-3d-card__shine');
                     if (shine) {
                         if (isHoveringActive) {
                             const pctX = 50 + (finalY / MAX_TILT_Y) * 35;
                             const pctY = 50 - (finalX / MAX_TILT_X) * 35;
                             shine.style.opacity = '1';
-                            shine.style.background = `radial-gradient(circle at ${pctX}% ${pctY}%, rgba(255,255,255,0.24) 0%, transparent 65%)`;
+                            shine.style.background = `radial-gradient(circle at ${pctX}% ${pctY}%, rgba(255,255,255,0.22) 0%, transparent 65%)`;
                         } else {
                             shine.style.opacity = '0';
                         }
@@ -493,6 +531,7 @@
 
             const stage = document.getElementById('stage-3d');
             stage?.addEventListener('pointermove', (e) => {
+                if (isTransitioning) return;
                 const activeCard = document.querySelector('.wishflix-3d-card.active');
                 if (!activeCard) return;
 
