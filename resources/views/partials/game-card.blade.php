@@ -1,5 +1,5 @@
 @php
-    $isInWishlist = in_array($game->id, session('wishlist', [1, 2, 3]));
+    $isInWishlist = isset($wishlist) ? in_array($game->id, $wishlist) : in_array($game->id, session('wishlist', [1, 2, 3]));
 @endphp
 
 <article class="game-card group" aria-label="Jeu {{ $game->title }}">
@@ -41,7 +41,7 @@
             <span>{{ $game->playtime_hours }}h</span>
             @if ($game->platforms && $game->platforms->isNotEmpty())
                 <span>•</span>
-                <span class="truncate max-w-[5rem]">{{ $game->platforms->pluck('name')->first() }}</span>
+                <span class="truncate max-w-[5rem]">{{ $game->platforms->first()->name }}</span>
             @endif
         </div>
 

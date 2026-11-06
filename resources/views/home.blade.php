@@ -7,6 +7,9 @@
 @endsection
 
 @section('content')
+    @php
+        $wishlist = session('wishlist', [1, 2, 3]);
+    @endphp
     <!-- 1. GRAND CARROUSEL 3D IMMERSIF (COVERFLOW 3D PERSPECTIVE) -->
     <section class="wishflix-3d-hero" id="hero-3d-carousel" aria-label="Sélection 3D des jeux tendance">
         <!-- Fond d'ambiance dynamique flouté réagissant au jeu actif -->
