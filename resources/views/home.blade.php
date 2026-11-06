@@ -19,6 +19,7 @@
                 @foreach ($featuredGames as $index => $game)
                     <div class="wishflix-3d-card {{ $index === 0 ? 'active' : '' }}"
                          data-index="{{ $index }}"
+                         data-id="{{ $game->id }}"
                          data-backdrop="{{ $game->hero_backdrop }}"
                          data-title="{{ $game->title }}"
                          data-rank="{{ $index + 1 }}"
@@ -108,12 +109,18 @@
                     <span>Voir la fiche du jeu</span>
                 </a>
 
-                <a class="wishflix-btn-info" href="{{ route('wishlist') }}">
-                    <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24">
+                <button
+                    class="wishflix-btn-info"
+                    id="hero-wishlist-btn"
+                    type="button"
+                    onclick="toggleHeroWishlist(event)"
+                    data-game-id="{{ $featuredGames[0]->id }}"
+                >
+                    <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24" id="hero-wishlist-icon">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
-                    <span>Ajouter à ma liste</span>
-                </a>
+                    <span id="hero-wishlist-label">Ajouter à ma liste</span>
+                </button>
             </div>
 
             <!-- Indicateurs / Points de progression 3D -->
@@ -326,6 +333,16 @@
                         if (ambient && backdrop) {
                             ambient.style.backgroundImage = `url('${backdrop}')`;
                         }
+
+                        // Mise à jour du bouton wishlist héro
+                        const heroBtn = document.getElementById('hero-wishlist-btn');
+                        const gameId = card.getAttribute('data-id');
+                        if (heroBtn && gameId) {
+                            heroBtn.setAttribute('data-game-id', gameId);
+                            const cardBtn = document.querySelector(`button.game-card__btn-wishlist[data-game-id="${gameId}"]`);
+                            const isWished = cardBtn && cardBtn.classList.contains('active');
+                            updateHeroWishlistBtn(isWished);
+                        }
                     } else if (Math.abs(diff) === 1) {
                         // Cartes adjacentes (gauche / droite) inclinées en 3D
                         const dir = diff > 0 ? 1 : -1;
@@ -468,10 +485,10 @@
                 targetTiltY = 0;
             });
 
-            // Boucle de rendu fluide à 60fps (Lerp Damping snappier)
+            // Boucle de rendu ultra-fluide à 60fps (Lerp Damping ultra réactif)
             function renderTiltLoop() {
-                currentTiltX += (targetTiltX - currentTiltX) * 0.22;
-                currentTiltY += (targetTiltY - currentTiltY) * 0.22;
+                currentTiltX += (targetTiltX - currentTiltX) * 0.35;
+                currentTiltY += (targetTiltY - currentTiltY) * 0.35;
 
                 const activeCard = document.querySelector('.wishflix-3d-card.active');
                 if (activeCard) {
@@ -589,5 +606,40 @@
                 });
             });
         })();
+
+        // 4. GESTION DU BOUTON WISHLIST DU HERO
+        function toggleHeroWishlist(event) {
+            const btn = document.getElementById('hero-wishlist-btn');
+            if (!btn) return;
+            const gameId = btn.getAttribute('data-game-id');
+            if (gameId) {
+                toggleWishlist(event, gameId);
+                setTimeout(() => {
+                    const cardBtn = document.querySelector(`button.game-card__btn-wishlist[data-game-id="${gameId}"]`);
+                    const isWished = cardBtn && cardBtn.classList.contains('active');
+                    updateHeroWishlistBtn(isWished);
+                }, 150);
+            }
+        }
+
+        function updateHeroWishlistBtn(isWished) {
+            const label = document.getElementById('hero-wishlist-label');
+            const icon = document.getElementById('hero-wishlist-icon');
+            const btn = document.getElementById('hero-wishlist-btn');
+            if (!btn) return;
+            if (isWished) {
+                btn.classList.add('bg-red-950/80', 'border-[#E50914]', 'text-red-200');
+                if (label) label.textContent = 'Dans ma liste (Retirer)';
+                if (icon) {
+                    icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />';
+                }
+            } else {
+                btn.classList.remove('bg-red-950/80', 'border-[#E50914]', 'text-red-200');
+                if (label) label.textContent = 'Ajouter à ma liste';
+                if (icon) {
+                    icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />';
+                }
+            }
+        }
     </script>
 @endsection
