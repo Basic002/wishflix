@@ -1,18 +1,29 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
+// Accueil & Catalogue
 Route::get('/', [GameController::class, 'index'])->name('home');
 
+// Fiche détaillée d'un jeu
 Route::get('/game/{id}', [GameController::class, 'show'])
     ->whereNumber('id')
     ->name('games.show');
 
-Route::get('/wishlist', function () {
-    return view('wishlist');
-})->name('wishlist');
+// Wishlist interactive
+Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
+Route::post('/wishlist/toggle/{id}', [WishlistController::class, 'toggle'])
+    ->whereNumber('id')
+    ->name('wishlist.toggle');
+Route::delete('/wishlist/{id}', [WishlistController::class, 'remove'])
+    ->whereNumber('id')
+    ->name('wishlist.remove');
 
-Route::get('/login', function () {
-    return view('login');
-})->name('login');
+// Authentification & Compte démo
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login/demo', [AuthController::class, 'demoLogin'])->name('login.demo');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
