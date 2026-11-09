@@ -31,6 +31,7 @@
                          data-year="{{ $game->release_year }}"
                          data-hours="{{ $game->playtime_hours }}"
                          data-category="{{ $game->category->name ?? 'Jeu' }}"
+                         data-platforms="{{ $game->platforms->pluck('name')->join(' • ') }}"
                          data-synopsis="{{ $game->synopsis }}"
                          data-url="{{ route('games.show', $game->id) }}"
                          role="button"
@@ -53,6 +54,16 @@
                             <div class="wishflix-3d-card__rank">
                                 #{{ $index + 1 }}
                             </div>
+
+                            @if ($game->platforms && $game->platforms->isNotEmpty())
+                                <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1 z-10 flex-wrap justify-end max-w-[65%]" aria-label="Plateformes disponibles">
+                                    @foreach ($game->platforms as $platform)
+                                        <span class="px-1.5 py-0.5 rounded text-[0.62rem] font-bold bg-black/85 text-neutral-200 border border-white/15 shadow">
+                                            {{ $platform->name }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
                     </div>
                 @endforeach
@@ -96,6 +107,10 @@
                 </span>
                 <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-[#E50914]/25 border border-[#E50914]/50 text-[#ff4d58]" id="info-cat">
                     {{ $featuredGames[0]->category->name ?? 'Action' }}
+                </span>
+                <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-neutral-900 border border-neutral-700 text-neutral-200 flex items-center gap-1.5" id="info-platforms">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#E50914]"></span>
+                    <span id="info-platforms-text">{{ $featuredGames[0]->platforms->pluck('name')->join(' • ') }}</span>
                 </span>
                 <span class="text-xs text-[#f5c518] font-bold flex items-center gap-1" id="info-rating">
                     ★ {{ number_format($featuredGames[0]->rating, 1) }} / 5
@@ -355,6 +370,7 @@
                         const year = card.getAttribute('data-year');
                         const hours = card.getAttribute('data-hours');
                         const cat = card.getAttribute('data-category');
+                        const platforms = card.getAttribute('data-platforms');
                         const desc = card.getAttribute('data-synopsis');
                         const url = card.getAttribute('data-url');
                         const backdrop = card.getAttribute('data-backdrop');
@@ -365,6 +381,8 @@
                         if (infoYear) infoYear.textContent = year;
                         if (infoHours) infoHours.textContent = `${hours}h de jeu`;
                         if (infoCat) infoCat.textContent = cat;
+                        const infoPlatformsText = document.getElementById('info-platforms-text');
+                        if (infoPlatformsText && platforms) infoPlatformsText.textContent = platforms;
                         if (infoRating) infoRating.textContent = `★ ${rating} / 5`;
                         if (infoDesc) infoDesc.textContent = desc;
                         if (infoLink) infoLink.setAttribute('href', url);
