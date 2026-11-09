@@ -34,6 +34,17 @@
                                 <span>★</span>
                                 <span>{{ number_format($game->rating, 1) }}</span>
                             </div>
+
+                            <!-- Badges de toutes les plateformes disponibles sur l'affiche -->
+                            @if ($game->platforms && $game->platforms->isNotEmpty())
+                                <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1 z-10 flex-wrap max-w-[90%]" aria-label="Plateformes disponibles">
+                                    @foreach ($game->platforms as $platform)
+                                        <span class="px-1.5 py-0.5 rounded text-[0.62rem] font-bold bg-black/85 text-neutral-200 border border-white/15 shadow-md">
+                                            {{ $platform->name }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
                         </figure>
 
                         <div class="game-card__body">
@@ -50,10 +61,14 @@
                                 {{ $game->title }}
                             </h3>
 
-                            <div class="game-card__meta">
+                            <div class="game-card__meta flex-wrap gap-x-2 gap-y-1">
                                 <span>{{ $game->release_year }}</span>
                                 <span>•</span>
                                 <span>{{ $game->playtime_hours }}h</span>
+                                @if ($game->platforms && $game->platforms->isNotEmpty())
+                                    <span>•</span>
+                                    <span class="text-neutral-200 font-semibold">{{ $game->platforms->pluck('name')->join(' • ') }}</span>
+                                @endif
                             </div>
 
                             <p class="game-card__synopsis">
