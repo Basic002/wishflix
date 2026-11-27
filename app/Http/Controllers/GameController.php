@@ -5,30 +5,80 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Game;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class GameController extends Controller
 {
     /**
      * Display a listing of games in the catalogue.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $allGames = Game::with(['category', 'platforms'])->get();
+        // 1. Jeu à la une (A1 / Défi 1)
+        $featured = Game::where('featured', true)->inRandomOrder()->first();
+
+        // 2. Podium des 6 jeux les mieux notés (A1)
+        $topRated = Game::with(['category', 'platforms'])
+            ->orderByDesc('rating')
+            ->limit(6)
+            ->get();
+
+        // 3. Catalogue filtrable par catégorie et recherche par titre avec pagination (A2, A4, A6, US1, US2)
+        $games = Game::query()
+            ->with(['category', 'platforms'])
+            ->when($request->query('category'), fn ($query, $id) =>
+                $query->where('category_id', $id))
+            ->when($request->query('search'), function ($query, $search) {
+                $search = trim($search);
+                $words = array_filter(preg_split('/[\s\-_]+/', $search));
+
+                $query->where(function ($q) use ($words, $search) {
+                    // 1. Recherche globale directe (ex: 'Witcher')
+                    $q->where('title', 'like', "%{$search}%");
+
+                    // 2. Tolérance multi-mots (ex: 'spider man' matche 'Spider-Man')
+                    if (count($words) > 1) {
+                        $q->orWhere(function ($sub) use ($words) {
+                            foreach ($words as $word) {
+                                $sub->where('title', 'like', "%{$word}%");
+                            }
+                        });
+                    }
+
+                    // 3. Tolérance sans séparateurs (ex: 'spiderman' matche 'Spider-Man')
+                    $cleanSearch = preg_replace('/[^a-zA-Z0-9]/', '', $search);
+                    if (!empty($cleanSearch)) {
+                        $q->orWhereRaw("REPLACE(REPLACE(REPLACE(REPLACE(title, ' ', ''), '-', ''), \"'\", ''), ':', '') LIKE ?", ["%{$cleanSearch}%"]);
+                    }
+                });
+            })
+            ->paginate(9)
+            ->withQueryString();
+
+        // 4. Catégories avec comptage (A2, A5) et moyennes pour le bonus US3
         $categories = Category::withCount('games')->get();
-        $featuredGames = $allGames->where('featured', true)->values();
+        $topCategories = Category::withAvg('games', 'rating')->orderByDesc('games_avg_rating')->get();
+
+        // 5. Jeux à la une pour le grand carrousel 3D Hero
+        $featuredGames = Game::with(['category', 'platforms'])
+            ->where('featured', true)
+            ->get();
 
         if ($featuredGames->isEmpty()) {
-            $featuredGames = $allGames->take(6);
+            $featuredGames = Game::with(['category', 'platforms'])->take(6)->get();
         }
 
         return view('home', [
-            'games' => $allGames,
-            'featuredGames' => $featuredGames,
-            'rpgGames' => $allGames->filter(fn ($g) => $g->category?->name === 'RPG')->values(),
-            'actionGames' => $allGames->filter(fn ($g) => $g->category?->name === 'Action')->values(),
-            'adventureGames' => $allGames->filter(fn ($g) => $g->category?->name === 'Aventure')->values(),
-            'topRatedGames' => $allGames->sortByDesc('rating')->take(10)->values(),
+            'games' => $games,
             'categories' => $categories,
+            'topCategories' => $topCategories,
+            'featured' => $featured,
+            'featuredGames' => $featuredGames,
+            'topRated' => $topRated,
+            'topRatedGames' => $topRated,
+            'rpgGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'RPG'))->get(),
+            'actionGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'Action'))->get(),
+            'adventureGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'Aventure'))->get(),
         ]);
     }
 

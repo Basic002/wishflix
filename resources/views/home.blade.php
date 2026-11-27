@@ -10,6 +10,7 @@
     @php
         $wishlist = session('wishlist', [1, 2, 3]);
     @endphp
+    @if ($featured)
     <!-- 1. GRAND CARROUSEL 3D IMMERSIF (COVERFLOW 3D PERSPECTIVE) -->
     <section class="wishflix-3d-hero" id="hero-3d-carousel" aria-label="Sélection 3D des jeux tendance">
         <!-- Fond d'ambiance dynamique flouté réagissant au jeu actif -->
@@ -149,12 +150,13 @@
             </div>
         </div>
     </section>
+    @endif
 
-    <!-- 2. RANGÉE : TENDANCES ACTUELLES -->
+    <!-- 2. RANGÉE : MIEUX NOTÉS (PODIUM A1) -->
     <section class="wishflix-row" aria-labelledby="row-trending">
         <div class="wishflix-row__header">
             <h2 class="wishflix-row__title" id="row-trending">
-                <span> Tendances Actuelles</span>
+                <span> Mieux notés (Podium Top 6)</span>
                 <span class="wishflix-row__arrow">›</span>
             </h2>
             <div class="flex items-center gap-2">
@@ -164,7 +166,7 @@
         </div>
 
         <div class="wishflix-row__slider" id="row-trending-slider">
-            @foreach ($topRatedGames as $game)
+            @foreach ($topRated as $game)
                 @include('partials.game-card', ['game' => $game])
             @endforeach
         </div>
@@ -214,65 +216,143 @@
         </section>
     @endif
 
-    <!-- 5. SECTION CATALOGUE COMPLET AVEC RECHERCHE ET FILTRE EN TEMPS RÉEL -->
-    <section class="wish-section" aria-labelledby="catalogue-title">
-        <header class="wish-section__header">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <!-- BONUS US3 : PODIUM DES CATÉGORIES LES MIEUX NOTÉES -->
+    @if (isset($topCategories) && $topCategories->isNotEmpty())
+        <section class="wishflix-row mt-6 mb-8" aria-labelledby="row-top-categories">
+            <div class="wishflix-row__header">
+                <h2 class="wishflix-row__title" id="row-top-categories">
+                    <span> Genres & Catégories les mieux notés (Moyenne)</span>
+                </h2>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                @foreach ($topCategories as $index => $cat)
+                    <a href="{{ route('home', ['category' => $cat->id]) }}" class="group p-3.5 rounded-xl bg-neutral-900/90 border border-neutral-800 hover:border-[#E50914] transition-all hover:-translate-y-1 block shadow">
+                        <div class="flex items-center justify-between text-xs text-neutral-400 mb-1">
+                            <span class="font-bold text-neutral-500">#{{ $index + 1 }}</span>
+                            <span class="text-[#f5c518] font-bold">★ {{ number_format($cat->games_avg_rating ?? 0, 1) }}</span>
+                        </div>
+                        <div class="font-bold text-white group-hover:text-[#E50914] transition-colors truncate text-sm">
+                            {{ $cat->name }}
+                        </div>
+                        <div class="text-[0.72rem] text-neutral-500 mt-1">
+                            {{ $cat->games_count }} jeux
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    <!-- 5. SECTION CATALOGUE COMPLET AVEC RECHERCHE, FILTRE PAR CATÉGORIE ET PAGINATION (A2, A5, A6, US1, US2) -->
+    <section class="wish-section" id="catalogue-section" aria-labelledby="catalogue-title">
+        <header class="wish-section__header mb-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
                 <div>
-                    <h2 class="wish-section__title" id="catalogue-title">
+                    <h2 class="wish-section__title text-2xl font-black text-white" id="catalogue-title">
                         Tout le Catalogue
                     </h2>
-                    <p class="wish-section__subtitle">
-                        Explorez tous les titres disponibles dans notre collection
+                    <p class="wish-section__subtitle text-neutral-400 text-sm mt-1">
+                        Explorez nos {{ $games->total() }} jeux vidéo disponibles
                     </p>
                 </div>
 
-                <!-- Pills de catégories interactifs -->
+                <!-- Pills de catégories avec liens directs (A2 / A5) -->
                 <div class="flex items-center gap-2 flex-wrap" id="category-pills">
-                    <button class="cat-pill active px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#E50914] text-white transition-all shadow-md" data-category="all">
-                        Tous ({{ $games->count() }})
-                    </button>
+                    <a href="{{ route('home', array_filter(['search' => request('search')])) }}"
+                       class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {{ !request('category') ? 'active bg-[#E50914] text-white shadow-md' : 'bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white hover:border-neutral-700' }}">
+                        Tous ({{ $games->total() }})
+                    </a>
                     @foreach ($categories as $cat)
-                        <button class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white hover:border-neutral-700 transition-all" data-category="{{ strtolower($cat->name) }}">
-                            {{ $cat->name }} ({{ $cat->games_count ?? $cat->games()->count() }})
-                        </button>
+                        <a href="{{ route('home', array_filter(['category' => $cat->id, 'search' => request('search')])) }}"
+                           class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {{ request('category') == $cat->id ? 'active bg-[#E50914] text-white shadow-md' : 'bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white hover:border-neutral-700' }}">
+                            {{ $cat->name }} ({{ $cat->games_count }})
+                        </a>
                     @endforeach
                 </div>
             </div>
 
-            <!-- Barre de recherche en temps réel -->
-            <div class="wish-home__filter-bar">
-                <div class="relative w-full">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-neutral-400">
+            <!-- Formulaire de filtrage et recherche GET (A2, A5, US1, US2) -->
+            <form method="GET" action="{{ route('home') }}" class="wish-filter-form">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <!-- Champ de recherche par titre (US1) -->
+                    <div class="relative flex-1">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-neutral-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </span>
+                        <input
+                            type="search"
+                            name="search"
+                            value="{{ request('search') }}"
+                            placeholder="Rechercher par titre (ex: Witcher, Cyberpunk, Elden...)"
+                            class="w-full pl-10 pr-4 py-2.5 bg-neutral-900/90 border border-neutral-700 rounded-lg text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#E50914] transition-colors"
+                        />
+                    </div>
+
+                    <!-- Sélecteur de catégorie (A2, A5) -->
+                    <select
+                        name="category"
+                        class="px-4 py-2.5 bg-neutral-900 border border-neutral-700 rounded-lg text-sm text-white focus:outline-none focus:border-[#E50914] transition-colors cursor-pointer"
+                        aria-label="Filtrer par catégorie"
+                    >
+                        <option value="">Toutes les catégories ({{ $games->total() }})</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" @selected(request('category') == $category->id)>
+                                {{ $category->name }} ({{ $category->games_count }})
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <!-- Bouton Filtrer -->
+                    <button
+                        type="submit"
+                        class="px-5 py-2.5 bg-[#E50914] hover:bg-[#b80710] text-white font-semibold rounded-lg text-sm transition-colors shadow flex items-center justify-center gap-2"
+                    >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                         </svg>
-                    </span>
-                    <input
-                        id="game-search"
-                        type="search"
-                        class="w-full pl-10 pr-4 py-3 bg-neutral-900/90 border border-neutral-700/80 rounded-md text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#E50914] transition-colors"
-                        placeholder="Rechercher par titre (ex: Witcher, Cyberpunk, Elden, Spider-Man...)"
-                    />
+                        <span>Filtrer</span>
+                    </button>
+
+                    <!-- Lien Réinitialiser (US2) -->
+                    @if (request()->hasAny(['search', 'category']))
+                        <a
+                            href="{{ route('home') }}"
+                            class="px-4 py-2.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white font-medium rounded-lg text-sm transition-colors flex items-center justify-center gap-1.5"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            <span>Réinitialiser</span>
+                        </a>
+                    @endif
                 </div>
-            </div>
+            </form>
         </header>
 
         <!-- Grille complète des jeux -->
         <div class="wish-home__grid" id="catalogue-grid">
             @forelse ($games as $game)
-                <div class="catalog-item" data-title="{{ strtolower($game->title) }}" data-category="{{ strtolower($game->category->name ?? '') }}">
+                <div class="catalog-item">
                     @include('partials.game-card', ['game' => $game])
                 </div>
             @empty
                 <div class="col-span-full py-16 text-center bg-neutral-900/40 rounded-xl border border-neutral-800">
-                    <p class="text-lg text-neutral-400">Aucun jeu trouvé pour le moment.</p>
+                    <p class="text-lg text-neutral-300 font-semibold mb-2">Aucun jeu ne correspond à vos critères.</p>
+                    @if (request()->hasAny(['search', 'category']))
+                        <p class="text-sm text-neutral-500 mb-4">Essayez de modifier votre recherche ou de réinitialiser les filtres.</p>
+                        <a href="{{ route('home') }}" class="inline-flex items-center gap-1 px-4 py-2 bg-[#E50914] text-white rounded-lg text-sm font-semibold hover:bg-[#b80710] transition-colors">
+                            Voir tous les jeux
+                        </a>
+                    @endif
                 </div>
             @endforelse
         </div>
-        
-        <div id="no-search-results" class="hidden py-16 text-center bg-neutral-900/40 rounded-xl border border-neutral-800 mt-6">
-            <p class="text-lg text-neutral-400">Aucun jeu ne correspond à votre recherche.</p>
+
+        <!-- Pagination du catalogue (A6) -->
+        <div class="mt-8 flex justify-center wish-pagination">
+            {{ $games->links() }}
         </div>
     </section>
 
@@ -649,61 +729,7 @@
             }
         }
 
-        // 3. RECHERCHE ET FILTRE EN TEMPS RÉEL SANS RECHARGEMENT
-        (function() {
-            const searchInput = document.getElementById('game-search');
-            const pills = document.querySelectorAll('.cat-pill');
-            const items = document.querySelectorAll('.catalog-item');
-            const noResults = document.getElementById('no-search-results');
-
-            let currentCategory = 'all';
-            let currentQuery = '';
-
-            function applyFilters() {
-                let visibleCount = 0;
-
-                items.forEach(item => {
-                    const title = item.getAttribute('data-title') || '';
-                    const cat = item.getAttribute('data-category') || '';
-
-                    const matchesQuery = !currentQuery || title.includes(currentQuery);
-                    const matchesCategory = currentCategory === 'all' || cat === currentCategory;
-
-                    if (matchesQuery && matchesCategory) {
-                        item.style.display = '';
-                        visibleCount++;
-                    } else {
-                        item.style.display = 'none';
-                    }
-                });
-
-                if (noResults) {
-                    noResults.classList.toggle('hidden', visibleCount > 0);
-                }
-            }
-
-            searchInput?.addEventListener('input', function(e) {
-                currentQuery = e.target.value.toLowerCase().trim();
-                applyFilters();
-            });
-
-            pills.forEach(pill => {
-                pill.addEventListener('click', function() {
-                    pills.forEach(p => {
-                        p.classList.remove('active', 'bg-[#E50914]', 'text-white');
-                        p.classList.add('bg-neutral-900', 'text-neutral-300');
-                    });
-                    
-                    this.classList.add('active', 'bg-[#E50914]', 'text-white');
-                    this.classList.remove('bg-neutral-900', 'text-neutral-300');
-
-                    currentCategory = this.getAttribute('data-category');
-                    applyFilters();
-                });
-            });
-        })();
-
-        // 4. GESTION DU BOUTON WISHLIST DU HERO
+        // 3. GESTION DU BOUTON WISHLIST DU HERO
         function toggleHeroWishlist(event) {
             const btn = document.getElementById('hero-wishlist-btn');
             if (!btn) return;
@@ -737,5 +763,23 @@
                 }
             }
         }
+
+        // 4. MAINTIEN DU DÉFILEMENT VERS LE CATALOGUE SEULEMENT SI UN FILTRE/RECHERCHE/PAGE EST ACTIF
+        @if (request()->filled('search') || request()->filled('category') || (request()->filled('page') && request('page') > 1))
+            (function() {
+                const catalogue = document.getElementById('catalogue-section');
+                if (catalogue) {
+                    setTimeout(() => {
+                        catalogue.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 60);
+                }
+            })();
+        @else
+            // Au chargement normal de l'accueil, s'assurer de rester tout en haut sur le carrousel 3D
+            if (window.location.hash) {
+                history.replaceState(null, document.title, window.location.pathname + window.location.search);
+            }
+            window.scrollTo(0, 0);
+        @endif
     </script>
 @endsection

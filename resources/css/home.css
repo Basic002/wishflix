@@ -492,3 +492,44 @@
   height: 100% !important;
   max-width: 100% !important;
 }
+
+/* ========================================================
+   FORMULAIRE DE FILTRE ET PAGINATION (EXERCICE 4)
+   ======================================================== */
+.wish-filter-form {
+  background: rgba(20, 20, 20, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.85rem;
+  padding: 1rem 1.25rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.wish-pagination nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.wish-pagination nav [aria-current="page"] span,
+.wish-pagination nav .active span {
+  background-color: #E50914 !important;
+  color: #ffffff !important;
+  border-color: #E50914 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 12px rgba(229, 9, 20, 0.45);
+}
+
+.wish-pagination nav a,
+.wish-pagination nav span {
+  border-radius: 0.5rem !important;
+  transition: all 0.2s ease !important;
+}
+
+.wish-pagination nav a:hover {
+  background-color: #262626 !important;
+  color: #ffffff !important;
+  border-color: #404040 !important;
+}
