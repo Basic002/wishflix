@@ -41,8 +41,8 @@
           </fieldset>
 
           <fieldset class="fieldset">
-            <legend class="fieldset-legend text-sm font-semibold mb-1">Note (sur 10)</legend>
-            <input type="number" step="0.1" name="rating" value="{{ old('rating', $game->rating) }}" class="input w-full bg-neutral-900 border border-neutral-700 @error('rating') border-error @enderror" />
+            <legend class="fieldset-legend text-sm font-semibold mb-1">Note (sur 5)</legend>
+            <input type="number" step="0.1" min="0" max="5" name="rating" value="{{ old('rating', $game->rating) }}" class="input w-full bg-neutral-900 border border-neutral-700 @error('rating') border-error @enderror" />
             @error('rating')
               <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
             @enderror
