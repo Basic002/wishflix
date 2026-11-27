@@ -38,9 +38,7 @@
       @include('partials.nav')
 
       <main class="wishflix-main flex-1 w-full" id="contenu-principal">
-        <div class="max-w-7xl mx-auto px-4 sm:px-8">
-          @include('partials.flash')
-        </div>
+        @include('partials.flash')
         @yield('content')
       </main>
 
