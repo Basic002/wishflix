@@ -28,10 +28,33 @@ class GameController extends Controller
             ->with(['category', 'platforms'])
             ->when($request->query('category'), fn ($query, $id) =>
                 $query->where('category_id', $id))
-            ->when($request->query('search'), fn ($query, $search) =>
-                $query->where('title', 'like', "%{$search}%"))
+            ->when($request->query('search'), function ($query, $search) {
+                $search = trim($search);
+                $words = array_filter(preg_split('/[\s\-_]+/', $search));
+
+                $query->where(function ($q) use ($words, $search) {
+                    // 1. Recherche globale directe (ex: 'Witcher')
+                    $q->where('title', 'like', "%{$search}%");
+
+                    // 2. Tolérance multi-mots (ex: 'spider man' matche 'Spider-Man')
+                    if (count($words) > 1) {
+                        $q->orWhere(function ($sub) use ($words) {
+                            foreach ($words as $word) {
+                                $sub->where('title', 'like', "%{$word}%");
+                            }
+                        });
+                    }
+
+                    // 3. Tolérance sans séparateurs (ex: 'spiderman' matche 'Spider-Man')
+                    $cleanSearch = preg_replace('/[^a-zA-Z0-9]/', '', $search);
+                    if (!empty($cleanSearch)) {
+                        $q->orWhereRaw("REPLACE(REPLACE(REPLACE(REPLACE(title, ' ', ''), '-', ''), \"'\", ''), ':', '') LIKE ?", ["%{$cleanSearch}%"]);
+                    }
+                });
+            })
             ->paginate(9)
-            ->withQueryString();
+            ->withQueryString()
+            ->fragment('catalogue-section');
 
         // 4. Catégories avec comptage (A2, A5) et moyennes pour le bonus US3
         $categories = Category::withCount('games')->get();
