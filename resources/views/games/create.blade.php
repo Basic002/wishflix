@@ -3,7 +3,7 @@
 @section('title', 'Nouveau jeu')
 
 @section('content')
-<section class="max-w-2xl mx-auto pt-24 pb-16 px-4">
+<section class="max-w-2xl mx-auto px-4" style="padding-top: 7.5rem; padding-bottom: 5rem;">
   <div class="card bg-base-200 shadow-xl border border-neutral-800">
     <div class="card-body">
       <h1 class="card-title text-2xl font-bold mb-4">Nouveau jeu</h1>
