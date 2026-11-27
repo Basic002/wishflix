@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Game;
+use App\Models\Platform;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -80,6 +81,32 @@ class GameController extends Controller
             'actionGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'Action'))->get(),
             'adventureGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'Aventure'))->get(),
         ]);
+    }
+
+    /**
+     * Show the form for creating a new game.
+     */
+    public function create(): View
+    {
+        return view('games.create', [
+            'categories' => Category::all(),
+            'platforms' => Platform::all(),
+        ]);
+    }
+
+    /**
+     * Store a newly created game in storage.
+     */
+    public function store(Request $request)
+    {
+        $game = Game::create($request->only([
+            'title', 'synopsis', 'release_year', 'rating',
+            'playtime_hours', 'cover_url', 'status', 'category_id', 'featured',
+        ]));
+
+        $game->platforms()->sync($request->input('platform_ids', []));
+
+        return redirect()->route('games.show', $game)->with('success', 'Jeu créé !');
     }
 
     /**

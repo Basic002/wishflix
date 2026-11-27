@@ -13,6 +13,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 
+    <!-- DaisyUI CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.min.css" rel="stylesheet" type="text/css" />
+
     @vite(['resources/css/app.css'])
     @yield('styles')
   </head>
@@ -35,6 +38,9 @@
       @include('partials.nav')
 
       <main class="wishflix-main flex-1 w-full" id="contenu-principal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8">
+          @include('partials.flash')
+        </div>
         @yield('content')
       </main>
 
