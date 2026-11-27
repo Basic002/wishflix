@@ -18,11 +18,13 @@ class GameController extends Controller
     public function index(Request $request): View
     {
         // 1. Jeu à la une (A1 / Défi 1)
-        $featured = Game::where('featured', true)->inRandomOrder()->first();
+        $featured = Game::where('featured', true)->orderByDesc('id')->first()
+            ?? Game::orderByDesc('rating')->orderByDesc('id')->first();
 
         // 2. Podium des 6 jeux les mieux notés (A1)
         $topRated = Game::with(['category', 'platforms'])
             ->orderByDesc('rating')
+            ->orderByDesc('id')
             ->limit(6)
             ->get();
 
@@ -55,6 +57,7 @@ class GameController extends Controller
                     }
                 });
             })
+            ->latest()
             ->paginate(9)
             ->withQueryString();
 
@@ -65,10 +68,12 @@ class GameController extends Controller
         // 5. Jeux à la une pour le grand carrousel 3D Hero
         $featuredGames = Game::with(['category', 'platforms'])
             ->where('featured', true)
+            ->orderByDesc('rating')
+            ->orderByDesc('id')
             ->get();
 
         if ($featuredGames->isEmpty()) {
-            $featuredGames = Game::with(['category', 'platforms'])->take(6)->get();
+            $featuredGames = $topRated;
         }
 
         return view('home', [
@@ -79,9 +84,9 @@ class GameController extends Controller
             'featuredGames' => $featuredGames,
             'topRated' => $topRated,
             'topRatedGames' => $topRated,
-            'rpgGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'RPG'))->get(),
-            'actionGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'Action'))->get(),
-            'adventureGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'Aventure'))->get(),
+            'rpgGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'RPG'))->orderByDesc('rating')->orderByDesc('id')->get(),
+            'actionGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'Action'))->orderByDesc('rating')->orderByDesc('id')->get(),
+            'adventureGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'Aventure'))->orderByDesc('rating')->orderByDesc('id')->get(),
         ]);
     }
 
