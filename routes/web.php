@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\Route;
 // Accueil & Catalogue
 Route::get('/', [GameController::class, 'index'])->name('home');
 
+// Création de jeu (A1)
+Route::get('/games/create', [GameController::class, 'create'])->name('games.create');
+Route::post('/games', [GameController::class, 'store'])->name('games.store');
+
 // Fiche détaillée d'un jeu
 Route::get('/game/{id}', [GameController::class, 'show'])
     ->whereNumber('id')
