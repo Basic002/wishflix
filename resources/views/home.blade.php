@@ -156,7 +156,7 @@
     <section class="wishflix-row" aria-labelledby="row-trending">
         <div class="wishflix-row__header">
             <h2 class="wishflix-row__title" id="row-trending">
-                <span>⭐ Mieux notés (Podium Top 6)</span>
+                <span> Mieux notés (Podium Top 6)</span>
                 <span class="wishflix-row__arrow">›</span>
             </h2>
             <div class="flex items-center gap-2">
@@ -221,7 +221,7 @@
         <section class="wishflix-row mt-6 mb-8" aria-labelledby="row-top-categories">
             <div class="wishflix-row__header">
                 <h2 class="wishflix-row__title" id="row-top-categories">
-                    <span>🏆 Genres & Catégories les mieux notés (Moyenne)</span>
+                    <span> Genres & Catégories les mieux notés (Moyenne)</span>
                 </h2>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
@@ -272,7 +272,7 @@
             </div>
 
             <!-- Formulaire de filtrage et recherche GET (A2, A5, US1, US2) -->
-            <form method="GET" action="{{ route('home') }}" class="wish-filter-form">
+            <form method="GET" action="{{ route('home') }}#catalogue-section" class="wish-filter-form">
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <!-- Champ de recherche par titre (US1) -->
                     <div class="relative flex-1">
@@ -318,7 +318,7 @@
                     <!-- Lien Réinitialiser (US2) -->
                     @if (request()->hasAny(['search', 'category']))
                         <a
-                            href="{{ route('home') }}"
+                            href="{{ route('home') }}#catalogue-section"
                             class="px-4 py-2.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white font-medium rounded-lg text-sm transition-colors flex items-center justify-center gap-1.5"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -763,5 +763,20 @@
                 }
             }
         }
+
+        // 4. MAINTIEN AUTOMATIQUE DU DÉFILEMENT VERS LE CATALOGUE
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            const shouldScroll = params.has('search') || params.has('category') || params.has('page') || window.location.hash === '#catalogue-section';
+            if (shouldScroll) {
+                const catalogue = document.getElementById('catalogue-section');
+                if (catalogue) {
+                    // Léger délai pour s'assurer que les images et polices du hero sont en place
+                    setTimeout(() => {
+                        catalogue.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 80);
+                }
+            }
+        })();
     </script>
 @endsection
