@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Nouveau jeu')
+@section('title', 'WishFlix — Nouveau jeu')
 
 @section('content')
 <section class="max-w-2xl mx-auto px-4" style="padding-top: 7.5rem; padding-bottom: 5rem;">
@@ -10,55 +10,80 @@
 
       <form method="POST" action="{{ route('games.store') }}" class="grid gap-4">
         @csrf
+
         <fieldset class="fieldset">
           <legend class="fieldset-legend text-sm font-semibold mb-1">Titre</legend>
-          <input type="text" name="title" class="input w-full bg-neutral-900 border border-neutral-700" />
+          <input type="text" name="title" value="{{ old('title') }}" class="input w-full bg-neutral-900 border border-neutral-700 @error('title') border-error @enderror" />
+          @error('title')
+            <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
+          @enderror
         </fieldset>
 
         <fieldset class="fieldset">
           <legend class="fieldset-legend text-sm font-semibold mb-1">Synopsis</legend>
-          <textarea name="synopsis" class="textarea w-full h-28 bg-neutral-900 border border-neutral-700"></textarea>
+          <textarea name="synopsis" class="textarea w-full h-28 bg-neutral-900 border border-neutral-700 @error('synopsis') border-error @enderror">{{ old('synopsis') }}</textarea>
+          @error('synopsis')
+            <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
+          @enderror
         </fieldset>
 
         <div class="grid sm:grid-cols-3 gap-3">
           <fieldset class="fieldset">
             <legend class="fieldset-legend text-sm font-semibold mb-1">Année de sortie</legend>
-            <input type="number" name="release_year" class="input w-full bg-neutral-900 border border-neutral-700" />
+            <input type="number" name="release_year" value="{{ old('release_year') }}" class="input w-full bg-neutral-900 border border-neutral-700 @error('release_year') border-error @enderror" />
+            @error('release_year')
+              <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
+            @enderror
           </fieldset>
 
           <fieldset class="fieldset">
             <legend class="fieldset-legend text-sm font-semibold mb-1">Note (sur 10)</legend>
-            <input type="number" step="0.1" name="rating" class="input w-full bg-neutral-900 border border-neutral-700" />
+            <input type="number" step="0.1" name="rating" value="{{ old('rating') }}" class="input w-full bg-neutral-900 border border-neutral-700 @error('rating') border-error @enderror" />
+            @error('rating')
+              <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
+            @enderror
           </fieldset>
 
           <fieldset class="fieldset">
             <legend class="fieldset-legend text-sm font-semibold mb-1">Durée (heures)</legend>
-            <input type="number" name="playtime_hours" class="input w-full bg-neutral-900 border border-neutral-700" />
+            <input type="number" name="playtime_hours" value="{{ old('playtime_hours') }}" class="input w-full bg-neutral-900 border border-neutral-700 @error('playtime_hours') border-error @enderror" />
+            @error('playtime_hours')
+              <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
+            @enderror
           </fieldset>
         </div>
 
         <fieldset class="fieldset">
           <legend class="fieldset-legend text-sm font-semibold mb-1">URL de la jaquette</legend>
-          <input type="text" name="cover_url" class="input w-full bg-neutral-900 border border-neutral-700" placeholder="https://…" />
+          <input type="text" name="cover_url" value="{{ old('cover_url') }}" class="input w-full bg-neutral-900 border border-neutral-700 @error('cover_url') border-error @enderror" placeholder="https://…" />
+          @error('cover_url')
+            <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
+          @enderror
         </fieldset>
 
         <div class="grid sm:grid-cols-2 gap-3">
           <fieldset class="fieldset">
             <legend class="fieldset-legend text-sm font-semibold mb-1">Statut</legend>
-            <select name="status" class="select w-full bg-neutral-900 border border-neutral-700">
-              <option value="released">Sorti</option>
-              <option value="upcoming">À venir</option>
-              <option value="early_access">Accès anticipé</option>
+            <select name="status" class="select w-full bg-neutral-900 border border-neutral-700 @error('status') border-error @enderror">
+              <option value="released" @selected(old('status') === 'released')>Sorti</option>
+              <option value="upcoming" @selected(old('status') === 'upcoming')>À venir</option>
+              <option value="early_access" @selected(old('status') === 'early_access')>Accès anticipé</option>
             </select>
+            @error('status')
+              <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
+            @enderror
           </fieldset>
 
           <fieldset class="fieldset">
             <legend class="fieldset-legend text-sm font-semibold mb-1">Catégorie</legend>
-            <select name="category_id" class="select w-full bg-neutral-900 border border-neutral-700">
+            <select name="category_id" class="select w-full bg-neutral-900 border border-neutral-700 @error('category_id') border-error @enderror">
               @foreach ($categories as $category)
-                <option value="{{ $category->id }}">{{ $category->name }}</option>
+                <option value="{{ $category->id }}" @selected((int) old('category_id') === $category->id)>{{ $category->name }}</option>
               @endforeach
             </select>
+            @error('category_id')
+              <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
+            @enderror
           </fieldset>
         </div>
 
@@ -67,18 +92,25 @@
           <div class="flex flex-wrap gap-4">
             @foreach ($platforms as $platform)
               <label class="label cursor-pointer flex items-center gap-2">
-                <input type="checkbox" name="platform_ids[]" value="{{ $platform->id }}" class="checkbox checkbox-primary" />
+                <input type="checkbox" name="platform_ids[]" value="{{ $platform->id }}" @checked(in_array($platform->id, old('platform_ids', []))) class="checkbox checkbox-primary" />
                 <span class="text-sm">{{ $platform->name }}</span>
               </label>
             @endforeach
           </div>
+          @error('platform_ids.*')
+            <p class="label text-error text-xs text-red-500 font-medium mt-2">{{ $message }}</p>
+          @enderror
         </fieldset>
 
         <fieldset class="fieldset">
           <label class="label cursor-pointer flex items-center gap-3">
-            <input type="checkbox" name="featured" value="1" class="toggle toggle-primary" />
+            <input type="hidden" name="featured" value="0" />
+            <input type="checkbox" name="featured" value="1" @checked(old('featured')) class="toggle toggle-primary" />
             <span class="text-sm font-semibold">À la une</span>
           </label>
+          @error('featured')
+            <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
+          @enderror
         </fieldset>
 
         <div class="card-actions justify-end mt-4 flex items-center gap-2">
