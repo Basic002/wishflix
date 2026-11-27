@@ -272,3 +272,116 @@
 - **Question** : Raconter le voyage de `$game->category`.
 - **Synthèse** :
   Lorsqu'une vue Blade évalue l'expression `$game->category`, PHP constate que la propriété `category` n'est pas déclarée publiquement sur l'objet `Game` et déclenche la méthode magique `__get('category')`. Celle-ci délègue à `getAttribute('category')`, qui constate que `'category'` n'est pas une colonne de la table dans `$this->attributes` et vérifie si la relation est déjà chargée en mémoire. N'étant pas encore en cache, Eloquent appelle la méthode `category()` du modèle `Game`, récupère l'instance `BelongsTo`, et exécute la requête SQL correspondante pour charger la catégorie depuis la table `categories`. Le modèle `Category` obtenu est immédiatement enregistré dans le tableau interne `$this->relations['category']` avant d'être retourné pour affichage ; ainsi, tout accès ultérieur à `$game->category` sera instantanément résolu en mémoire sans réinterroger la base de données.
+
+---
+
+## Séance 4 — N+1
+
+### Diagnostic avant eager loading (A3.3)
+- **Nombre total de requêtes sur l'accueil** : 23 requêtes (pour 20 jeux affichés dans le catalogue avec leur catégorie et plateformes).
+- **SQL de la requête qui se répète (problème N+1)** :
+  ```sql
+  select * from `categories` where `categories`.`id` = ? limit 1
+  ```
+  Cette même requête est exécutée individuellement 20 fois (une fois par jeu pour charger sa relation `category`). De façon similaire, chaque jeu exécute une requête additionnelle pour ses plateformes associées.
+
+### Mesure après correction (A4.3)
+- **Nombre total de requêtes après correction** : 5 requêtes sur la page d'accueil (en incluant le jeu à la une, le podium des 6 jeux les mieux notés, les catégories avec leurs compteurs, et les 9 jeux paginés du catalogue avec eager loading).
+- **Gain constaté** : Réduction drastique d'environ **78% du nombre de requêtes SQL** (passage de 23+ requêtes à seulement 5).
+- **Ce que `with(['category', 'platforms'])` a changé dans le SQL exécuté** :
+  Au lieu de déclencher une requête `SELECT` unitaire dans chaque itération de la boucle (`N+1`), Eloquent intercepte les clés étrangères (`category_id` et IDs des jeux), et exécute seulement deux requêtes groupées d'eager loading :
+  1. `select * from `categories` where `categories`.`id` in (1, 2, 3, 4, ...)`
+  2. `select `platforms`.*, `game_platform`.`game_id` as `pivot_game_id`, `game_platform`.`platform_id` as `pivot_platform_id` from `platforms` inner join `game_platform` on `platforms`.`id` = `game_platform`.`platform_id` where `game_platform`.`game_id` in (...)`
+  Les relations sont ensuite pré-associées et injectées directement en mémoire dans la collection de modèles, éliminant tout appel supplémentaire à la base de données lors du rendu de la vue Blade.
+
+---
+
+## Séance 4 — Sous le capot
+
+### C1 — D'où vient `when()`
+
+#### Question 1 — La filière du trait
+- **Chemin suivi** :
+  `vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php`
+  → ligne de `use BuildsQueries;` (trait `Illuminate\Database\Concerns\BuildsQueries`)
+  → `vendor/laravel/framework/src/Illuminate/Database/Concerns/BuildsQueries.php`
+  → ligne de `use Conditionable;` (trait `Illuminate\Support\Traits\Conditionable`)
+  → `vendor/laravel/framework/src/Illuminate/Conditionable/Traits/Conditionable.php` (où vit la méthode `when`).
+- **Chaîne complète** :
+  `Illuminate\Database\Eloquent\Builder` → `Illuminate\Database\Concerns\BuildsQueries` → `Illuminate\Support\Traits\Conditionable` (`Conditionable.php`).
+
+#### Question 2 — Le cœur de `when`
+- **Chemin suivi** : `Illuminate/Conditionable/Traits/Conditionable.php` → méthode `when($value = null, ?callable $callback = null, ?callable $default = null)`.
+- **Réponse** :
+  - Quand `$value` est falsy (`null`, chaîne vide, `false`), la condition `if ($value)` n'est pas vérifiée (et en l'absence de `$default`), la méthode exécute la ligne finale `return $this;`.
+  - La méthode renvoie donc l'instance courante du Query Builder (`$this`) sans altération de la requête.
+  - La chaîne `->when(null, ...)->orderByDesc(...)` continue ainsi sans aucune erreur car `when` renvoie toujours un objet `Builder` sur lequel toutes les méthodes de requêtes peuvent continuer à être appelées de manière fluide.
+
+#### Question 3 — Le `??` du callback
+- **Chemin suivi** : `Conditionable.php` → ligne `return $callback($this, $value) ?? $this;`.
+- **Réponse** :
+  - Les **deux arguments** que la closure `fn ($query, $id) => ...` reçoit sont :
+    1. `$this` : l'instance courante du Query Builder.
+    2. `$value` : la valeur testée (par exemple `$id` provenant de `$request->query('category')`).
+  - Si la closure ne renvoie rien (retourne `null` ou omet le `return`), l'opérateur de coalescence nulle `?? $this` se déclenche et retourne automatiquement `$this`, ce qui évite de briser la chaîne d'appels même si l'utilisateur oublie de retourner la requête modifiée.
+
+#### Question 4 — À vous d'appliquer (Prédiction et toSql)
+- **Requête** : `Game::where('featured', true)->when(null, fn ($q) => $q->where('rating', '>', 9))->toSql()`
+- **Prédiction** :
+  Comme le premier argument passé à `when` est `null` (falsy), le callback n'est pas exécuté. La clause `where('rating', '>', 9)` n'est pas ajoutée. Le SQL prédit est donc simplement :
+  `select * from "games" where "featured" = ?` (avec le binding correspondant).
+- **Vérification réelle dans Tinker** :
+  ```sql
+  select * from `games` where `featured` = ?
+  ```
+
+---
+
+### C2 — Comment `paginate()` fabrique les pages
+
+#### Question 5 — La méthode `paginate`
+- **Chemin suivi** : `vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php` → méthode `paginate()`.
+- **Rôle des 3 appels (en une phrase par appel)** :
+  1. `Paginator::resolveCurrentPage($pageName)` : Résout et extrait le numéro de la page actuelle depuis la requête HTTP (en lisant le paramètre d'URL `?page=...`, avec repli sur `1` par défaut).
+  2. `getCountForPagination()` : Exécute une requête SQL `SELECT COUNT(*) AS aggregate` pour obtenir le volume total d'enregistrements correspondants afin de calculer le nombre total de pages disponibles.
+  3. `forPage($page, $perPage)` : Calcule et applique les bornes SQL `LIMIT` et `OFFSET` sur le constructeur de requêtes pour ne récupérer en base que la tranche de données de la page demandée.
+
+#### Question 6 — Le comptage
+- **Chemin suivi** : Exécution de `Game::paginate(5)` avec `DB::enableQueryLog()`.
+- **Nombre de requêtes exécutées** : 2 requêtes SQL.
+- **SQL des deux requêtes** :
+  1. Requête de décompte global :
+     ```sql
+     select count(*) as `aggregate` from `games`
+     ```
+  2. Requête d'extraction bornée :
+     ```sql
+     select * from `games` limit 5 offset 0
+     ```
+
+#### Question 7 — `forPage`, la clause qui borne
+- **Chemin suivi** : `vendor/laravel/framework/src/Illuminate/Database/Query/Builder.php` → méthode `forPage($page, $perPage)`.
+- **Clauses SQL produites** :
+  La méthode applique `return $this->offset(($page - 1) * $perPage)->limit($perPage);`.
+- **Calcul pour `?page=3` avec 5 par page** :
+  - `limit` = `5`
+  - `offset` = `(3 - 1) * 5` = `10`
+  (La base saute les 10 premiers enregistrements et retourne les 5 suivants, soit les éléments du 11e au 15e).
+
+#### Question 8 — L'objet paginé
+- **Chemin suivi** : Exécution dans Tinker avec `App\Models\Game::paginate(5)`.
+- **Valeurs sur la base WishFlix** :
+  - `$p->total()` = `20`
+  - `$p->currentPage()` = `1`
+  - `$p->lastPage()` = `4`
+  - `$p->perPage()` = `5`
+- **Nom de la classe de `$p`** :
+  `Illuminate\Pagination\LengthAwarePaginator`
+
+#### Question 9 — Raconter ce qui se passe entre `?page=2` et la vue
+1. Le navigateur émet une requête HTTP `GET /?page=2` reçue par Laravel et routée vers `GameController::index`.
+2. Lors de l'appel à `->paginate(9)`, Laravel invoque `Paginator::resolveCurrentPage('page')`, qui inspecte les paramètres d'URL de la requête en cours et résout le numéro de page active à `2`.
+3. Le Query Builder génère et exécute d'abord une requête d'agrégation `SELECT count(*) as aggregate FROM games` pour connaître le nombre global de jeux filtrés et en déduire le nombre total de pages.
+4. Ensuite, la méthode `forPage(2, 9)` applique à la requête principale les clauses de restriction `LIMIT 9 OFFSET 9` afin d'extraire uniquement le sous-ensemble de jeux correspondant à la page 2.
+5. Eloquent instancie et renvoie un objet `LengthAwarePaginator` contenant les 9 modèles de la page ainsi que toutes les métadonnées (page courante, total, liens, etc.).
+6. Dans la vue Blade, la directive `@foreach ($games as $game)` itère directement sur la tranche de 9 jeux, tandis que l'appel `{{ $games->links() }}` génère le composant HTML complet de navigation pagination (boutons précédent/suivant et numéros de pages), en préservant automatiquement tous les filtres de recherche et de catégorie grâce à l'appel `withQueryString()`.
