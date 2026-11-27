@@ -53,8 +53,7 @@ class GameController extends Controller
                 });
             })
             ->paginate(9)
-            ->withQueryString()
-            ->fragment('catalogue-section');
+            ->withQueryString();
 
         // 4. Catégories avec comptage (A2, A5) et moyennes pour le bonus US3
         $categories = Category::withCount('games')->get();

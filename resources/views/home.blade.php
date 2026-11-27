@@ -258,12 +258,12 @@
 
                 <!-- Pills de catégories avec liens directs (A2 / A5) -->
                 <div class="flex items-center gap-2 flex-wrap" id="category-pills">
-                    <a href="{{ route('home', array_filter(['search' => request('search')])) }}#catalogue-section"
+                    <a href="{{ route('home', array_filter(['search' => request('search')])) }}"
                        class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {{ !request('category') ? 'active bg-[#E50914] text-white shadow-md' : 'bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white hover:border-neutral-700' }}">
                         Tous ({{ $games->total() }})
                     </a>
                     @foreach ($categories as $cat)
-                        <a href="{{ route('home', array_filter(['category' => $cat->id, 'search' => request('search')])) }}#catalogue-section"
+                        <a href="{{ route('home', array_filter(['category' => $cat->id, 'search' => request('search')])) }}"
                            class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {{ request('category') == $cat->id ? 'active bg-[#E50914] text-white shadow-md' : 'bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white hover:border-neutral-700' }}">
                             {{ $cat->name }} ({{ $cat->games_count }})
                         </a>
@@ -272,7 +272,7 @@
             </div>
 
             <!-- Formulaire de filtrage et recherche GET (A2, A5, US1, US2) -->
-            <form method="GET" action="{{ route('home') }}#catalogue-section" class="wish-filter-form">
+            <form method="GET" action="{{ route('home') }}" class="wish-filter-form">
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <!-- Champ de recherche par titre (US1) -->
                     <div class="relative flex-1">
@@ -318,7 +318,7 @@
                     <!-- Lien Réinitialiser (US2) -->
                     @if (request()->hasAny(['search', 'category']))
                         <a
-                            href="{{ route('home') }}#catalogue-section"
+                            href="{{ route('home') }}"
                             class="px-4 py-2.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white font-medium rounded-lg text-sm transition-colors flex items-center justify-center gap-1.5"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -764,19 +764,22 @@
             }
         }
 
-        // 4. MAINTIEN AUTOMATIQUE DU DÉFILEMENT VERS LE CATALOGUE
-        (function() {
-            const params = new URLSearchParams(window.location.search);
-            const shouldScroll = params.has('search') || params.has('category') || params.has('page') || window.location.hash === '#catalogue-section';
-            if (shouldScroll) {
+        // 4. MAINTIEN DU DÉFILEMENT VERS LE CATALOGUE SEULEMENT SI UN FILTRE/RECHERCHE/PAGE EST ACTIF
+        @if (request()->filled('search') || request()->filled('category') || (request()->filled('page') && request('page') > 1))
+            (function() {
                 const catalogue = document.getElementById('catalogue-section');
                 if (catalogue) {
-                    // Léger délai pour s'assurer que les images et polices du hero sont en place
                     setTimeout(() => {
                         catalogue.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }, 80);
+                    }, 60);
                 }
+            })();
+        @else
+            // Au chargement normal de l'accueil, s'assurer de rester tout en haut sur le carrousel 3D
+            if (window.location.hash) {
+                history.replaceState(null, document.title, window.location.pathname + window.location.search);
             }
-        })();
+            window.scrollTo(0, 0);
+        @endif
     </script>
 @endsection
