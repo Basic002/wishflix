@@ -132,4 +132,57 @@ class GameController extends Controller
             'game' => $game,
         ]);
     }
+
+    /**
+     * Show the form for editing the specified game.
+     */
+    public function edit(int $id): View
+    {
+        $game = Game::with(['category', 'platforms'])->findOrFail($id);
+
+        return view('games.edit', [
+            'game' => $game,
+            'categories' => Category::all(),
+            'platforms' => Platform::all(),
+        ]);
+    }
+
+    /**
+     * Update the specified game in storage.
+     */
+    public function update(Request $request, int $id)
+    {
+        $game = Game::findOrFail($id);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'synopsis' => ['required', 'string'],
+            'release_year' => ['required', 'integer', 'between:1970,2100'],
+            'rating' => ['required', 'numeric', 'between:0,10'],
+            'playtime_hours' => ['required', 'integer', 'min:0'],
+            'cover_url' => ['required', 'url'],
+            'status' => ['required', Rule::in(['released', 'upcoming', 'early_access'])],
+            'category_id' => ['required', 'exists:categories,id'],
+            'platform_ids' => ['nullable', 'array'],
+            'platform_ids.*' => ['exists:platforms,id'],
+            'featured' => ['boolean'],
+        ]);
+
+        $game->update(Arr::except($validated, 'platform_ids'));
+        $game->platforms()->sync($validated['platform_ids'] ?? []);
+
+        return redirect()->route('games.show', $game)->with('success', 'Jeu mis à jour !');
+    }
+
+    /**
+     * Remove the specified game from storage.
+     */
+    public function destroy(int $id)
+    {
+        $game = Game::findOrFail($id);
+        $game->platforms()->detach();
+        $game->delete();
+
+        return redirect()->route('home')->with('success', 'Jeu supprimé !');
+    }
 }
