@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +11,9 @@ Route::get('/', [GameController::class, 'index'])->name('home');
 
 // CRUD des jeux (A5 : Route::resource)
 Route::resource('games', GameController::class)->except(['index', 'show']);
+
+// CRUD des catégories (Partie B - US1)
+Route::resource('categories', CategoryController::class)->except(['show']);
 
 // Fiche détaillée d'un jeu
 Route::get('/game/{id}', [GameController::class, 'show'])
