@@ -29,7 +29,18 @@ class UpdateGameRequest extends FormRequest
             'release_year' => ['required', 'integer', 'between:1970,2100'],
             'rating' => ['required', 'numeric', 'between:0,5'],
             'playtime_hours' => ['required', 'integer', 'min:0'],
-            'cover_url' => ['required', 'url'],
+            'cover' => ['nullable', 'image', 'max:2048'],
+            'cover_url' => [
+                'required_without:cover',
+                'nullable',
+                'string',
+                'max:500',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value && ! str_starts_with($value, '/storage/') && ! filter_var($value, FILTER_VALIDATE_URL)) {
+                        $fail('Le champ URL de la jaquette doit être une URL valide.');
+                    }
+                },
+            ],
             'status' => ['required', Rule::in(['released', 'upcoming', 'early_access'])],
             'category_id' => ['required', 'exists:categories,id'],
             'platform_ids' => ['nullable', 'array'],

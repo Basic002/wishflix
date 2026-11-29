@@ -11,7 +11,7 @@
         <span class="text-xs text-neutral-400">ID: #{{ $game->id }}</span>
       </div>
 
-      <form method="POST" action="{{ route('games.update', $game) }}" class="grid gap-4">
+      <form method="POST" action="{{ route('games.update', $game) }}" enctype="multipart/form-data" class="grid gap-4">
         @csrf
         @method('PUT')
 
@@ -58,7 +58,15 @@
         </div>
 
         <fieldset class="fieldset">
-          <legend class="fieldset-legend text-sm font-semibold mb-1">URL de la jaquette</legend>
+          <legend class="fieldset-legend text-sm font-semibold mb-1">Nouvelle jaquette (fichier image, max 2 Mo)</legend>
+          <input type="file" name="cover" accept="image/*" class="file-input w-full bg-neutral-900 border border-neutral-700 @error('cover') border-error @enderror" />
+          @error('cover')
+            <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
+          @enderror
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend text-sm font-semibold mb-1">Ou URL de la jaquette</legend>
           <input type="text" name="cover_url" value="{{ old('cover_url', $game->cover_url) }}" class="input w-full bg-neutral-900 border border-neutral-700 @error('cover_url') border-error @enderror" placeholder="https://…" />
           @error('cover_url')
             <p class="label text-error text-xs text-red-500 font-medium mt-1">{{ $message }}</p>
