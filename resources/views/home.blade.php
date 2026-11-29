@@ -12,12 +12,16 @@
     @endphp
     @if ($featured)
     <!-- 0. AFFICHE NETFLIX "JEU À LA UNE" -->
-    <section class="relative w-full overflow-hidden border-b border-neutral-800/80 bg-[#0a0a0a]" style="min-height: 540px; padding-top: 6rem; padding-bottom: 3.5rem;" aria-label="Jeu à la une">
-        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('{{ $featured->hero_backdrop }}');"></div>
-        <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(10,10,10,0.96) 0%, rgba(10,10,10,0.78) 48%, rgba(10,10,10,0.25) 100%);"></div>
-        <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(10,10,10,0.55) 0%, rgba(10,10,10,0) 35%, rgba(20,20,20,1) 100%);"></div>
+    <section class="relative w-full overflow-hidden border-b border-neutral-800/80 bg-[#0a0a0a]" style="position: relative; width: 100%; overflow: hidden; min-height: 560px; padding-top: 6rem; padding-bottom: 3.5rem;" aria-label="Jeu à la une">
+        <img
+            src="{{ $featured->hero_backdrop }}"
+            alt="Affiche de {{ $featured->title }}"
+            style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 1;"
+        />
+        <div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; background: linear-gradient(90deg, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.72) 45%, rgba(10,10,10,0.15) 100%);"></div>
+        <div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; background: linear-gradient(180deg, rgba(10,10,10,0.5) 0%, rgba(10,10,10,0) 35%, rgba(20,20,20,1) 100%);"></div>
 
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 flex flex-col justify-end h-full" style="min-height: 410px;">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col justify-end" style="position: relative; z-index: 10; min-height: 430px;">
             <div class="max-w-2xl">
                 <div class="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full bg-[#E50914]/20 border border-[#E50914]/50">
                     <span class="w-5 h-5 rounded-sm bg-[#E50914] text-white font-['Bebas_Neue'] text-sm flex items-center justify-center leading-none">W</span>
