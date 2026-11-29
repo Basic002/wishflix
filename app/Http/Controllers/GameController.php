@@ -7,12 +7,13 @@ use App\Http\Requests\UpdateGameRequest;
 use App\Models\Category;
 use App\Models\Game;
 use App\Models\Platform;
+use App\Services\GameService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 
 class GameController extends Controller
 {
+    public function __construct(private GameService $games) {}
     /**
      * Display a listing of games in the catalogue.
      */
@@ -107,10 +108,7 @@ class GameController extends Controller
      */
     public function store(StoreGameRequest $request)
     {
-        $validated = $request->validated();
-
-        $game = Game::create(Arr::except($validated, 'platform_ids'));
-        $game->platforms()->sync($validated['platform_ids'] ?? []);
+        $game = $this->games->create($request->validated());
 
         return redirect()->route('games.show', $game)->with('success', 'Jeu créé !');
     }
@@ -146,10 +144,7 @@ class GameController extends Controller
      */
     public function update(UpdateGameRequest $request, Game $game)
     {
-        $validated = $request->validated();
-
-        $game->update(Arr::except($validated, 'platform_ids'));
-        $game->platforms()->sync($validated['platform_ids'] ?? []);
+        $this->games->update($game, $request->validated());
 
         return redirect()->route('games.show', $game)->with('success', 'Jeu mis à jour !');
     }
