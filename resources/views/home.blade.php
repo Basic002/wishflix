@@ -11,6 +11,62 @@
         $wishlist = session('wishlist', [1, 2, 3]);
     @endphp
     @if ($featured)
+    <!-- 0. AFFICHE NETFLIX "JEU À LA UNE" -->
+    <section class="relative w-full overflow-hidden border-b border-neutral-800/80 bg-[#0a0a0a]" style="min-height: 540px; padding-top: 6rem; padding-bottom: 3.5rem;" aria-label="Jeu à la une">
+        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('{{ $featured->hero_backdrop }}');"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(10,10,10,0.96) 0%, rgba(10,10,10,0.78) 48%, rgba(10,10,10,0.25) 100%);"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(10,10,10,0.55) 0%, rgba(10,10,10,0) 35%, rgba(20,20,20,1) 100%);"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 flex flex-col justify-end h-full" style="min-height: 410px;">
+            <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full bg-[#E50914]/20 border border-[#E50914]/50">
+                    <span class="w-5 h-5 rounded-sm bg-[#E50914] text-white font-['Bebas_Neue'] text-sm flex items-center justify-center leading-none">W</span>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-white">Jeu à la une</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-6xl font-black text-white tracking-tight leading-none mb-4 drop-shadow-lg">
+                    {{ $featured->title }}
+                </h1>
+
+                <div class="flex flex-wrap items-center gap-2.5 mb-4">
+                    <span class="text-[#46d369] font-black text-sm">
+                        {{ min(99, intval($featured->rating * 20)) }}% Recommandé
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded text-xs font-bold border border-neutral-500 text-neutral-200">
+                        {{ $featured->release_year }}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-neutral-900/80 text-neutral-200">
+                        {{ $featured->playtime_hours }}h de jeu
+                    </span>
+                    @if ($featured->category)
+                        <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-[#E50914]/25 border border-[#E50914]/50 text-[#ff4d58]">
+                            {{ $featured->category->name }}
+                        </span>
+                    @endif
+                    <span class="text-xs text-[#f5c518] font-bold">
+                        ★ {{ number_format($featured->rating, 1) }} / 5
+                    </span>
+                </div>
+
+                <p class="text-sm sm:text-base text-neutral-200 leading-relaxed mb-6 line-clamp-3">
+                    {{ $featured->synopsis }}
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <a class="wishflix-btn-play" href="{{ route('games.show', $featured->id) }}">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <span>Voir la fiche</span>
+                    </a>
+                    <a class="wishflix-btn-info" href="{{ route('games.edit', $featured) }}">
+                        <span>Modifier</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    @endif
+
+    @if ($featuredGames->isNotEmpty())
     <!-- 1. GRAND CARROUSEL 3D IMMERSIF (COVERFLOW 3D PERSPECTIVE) -->
     <section class="wishflix-3d-hero" id="hero-3d-carousel" aria-label="Sélection 3D des jeux tendance">
         <!-- Fond d'ambiance dynamique flouté réagissant au jeu actif -->
