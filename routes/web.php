@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\PlatformController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,9 @@ Route::resource('games', GameController::class)->except(['index', 'show']);
 
 // CRUD des catégories (Partie B - US1)
 Route::resource('categories', CategoryController::class)->except(['show']);
+
+// CRUD des plateformes (Partie B - US2)
+Route::resource('platforms', PlatformController::class)->except(['show']);
 
 // Fiche détaillée d'un jeu
 Route::get('/game/{id}', [GameController::class, 'show'])

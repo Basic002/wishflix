@@ -20,6 +20,9 @@
                 <a class="wishflix-navlink {{ request()->routeIs('categories.*') ? 'wishflix-navlink--active' : '' }}" href="{{ route('categories.index') }}">
                     Catégories
                 </a>
+                <a class="wishflix-navlink {{ request()->routeIs('platforms.*') ? 'wishflix-navlink--active' : '' }}" href="{{ route('platforms.index') }}">
+                    Plateformes
+                </a>
                 <a href="{{ route('games.create') }}" class="btn btn-sm btn-primary btn-outline text-white border-neutral-700 hover:bg-[#E50914] hover:border-[#E50914]">Nouveau jeu</a>
             </nav>
         </div>
