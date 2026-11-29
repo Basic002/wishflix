@@ -8,14 +8,8 @@ use Illuminate\Support\Facades\Route;
 // Accueil & Catalogue
 Route::get('/', [GameController::class, 'index'])->name('home');
 
-// Création de jeu (A1)
-Route::get('/games/create', [GameController::class, 'create'])->name('games.create');
-Route::post('/games', [GameController::class, 'store'])->name('games.store');
-
-// Édition & Suppression de jeu (A4)
-Route::get('/games/{id}/edit', [GameController::class, 'edit'])->whereNumber('id')->name('games.edit');
-Route::put('/games/{id}', [GameController::class, 'update'])->whereNumber('id')->name('games.update');
-Route::delete('/games/{id}', [GameController::class, 'destroy'])->whereNumber('id')->name('games.destroy');
+// CRUD des jeux (A5 : Route::resource)
+Route::resource('games', GameController::class)->except(['index', 'show']);
 
 // Fiche détaillée d'un jeu
 Route::get('/game/{id}', [GameController::class, 'show'])

@@ -11,7 +11,7 @@
         <span class="text-xs text-neutral-400">ID: #{{ $game->id }}</span>
       </div>
 
-      <form method="POST" action="{{ route('games.update', $game->id) }}" class="grid gap-4">
+      <form method="POST" action="{{ route('games.update', $game) }}" class="grid gap-4">
         @csrf
         @method('PUT')
 

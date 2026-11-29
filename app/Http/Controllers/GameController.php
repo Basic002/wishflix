@@ -141,9 +141,9 @@ class GameController extends Controller
     /**
      * Show the form for editing the specified game.
      */
-    public function edit(int $id): View
+    public function edit(Game $game): View
     {
-        $game = Game::with(['category', 'platforms'])->findOrFail($id);
+        $game->load(['category', 'platforms']);
 
         return view('games.edit', [
             'game' => $game,
@@ -155,10 +155,8 @@ class GameController extends Controller
     /**
      * Update the specified game in storage.
      */
-    public function update(Request $request, int $id)
+    public function update(Request $request, Game $game)
     {
-        $game = Game::findOrFail($id);
-
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'synopsis' => ['required', 'string'],
@@ -182,9 +180,8 @@ class GameController extends Controller
     /**
      * Remove the specified game from storage.
      */
-    public function destroy(int $id)
+    public function destroy(Game $game)
     {
-        $game = Game::findOrFail($id);
         $game->platforms()->detach();
         $game->delete();
 
