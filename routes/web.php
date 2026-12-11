@@ -36,10 +36,9 @@ Route::delete('/wishlist/{id}', [WishlistController::class, 'remove'])
     ->whereNumber('id')
     ->name('wishlist.remove');
 
-// Authentification & Compte démo
-Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])
-    ->middleware('throttle:5,1')
-    ->name('login.post');
-Route::post('/login/demo', [AuthController::class, 'demoLogin'])->name('login.demo');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+// Connexion 1-clic au compte démo (login / logout sont fournis par Breeze dans routes/auth.php)
+Route::post('/login/demo', [AuthController::class, 'demoLogin'])
+    ->middleware('guest')
+    ->name('login.demo');
+
+require __DIR__.'/auth.php';

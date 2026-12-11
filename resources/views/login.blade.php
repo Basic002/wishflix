@@ -14,14 +14,8 @@
                 Connectez-vous pour gérer votre liste de jeux favoris et synchroniser vos préférences.
             </p>
 
-            @if ($errors->any())
-                <div class="p-3 mb-4 rounded bg-red-950/80 border border-red-800 text-red-200 text-xs">
-                    {{ $errors->first() }}
-                </div>
-            @endif
-
             <!-- Formulaire de connexion classique -->
-            <form class="wish-login__form" method="POST" action="{{ route('login.post') }}">
+            <form class="wish-login__form" method="POST" action="{{ route('login') }}">
                 @csrf
 
                 <div>
@@ -34,9 +28,14 @@
                         type="email"
                         class="wish-login__input"
                         placeholder="nom@exemple.com"
-                        value="{{ old('email', 'demo@wishflix.com') }}"
+                        value="{{ old('email') }}"
                         required
+                        autofocus
+                        autocomplete="username"
                     />
+                    @error('email')
+                        <p class="label text-error text-xs mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
@@ -49,10 +48,18 @@
                         type="password"
                         class="wish-login__input"
                         placeholder="••••••••"
-                        value="demo1234"
                         required
+                        autocomplete="current-password"
                     />
+                    @error('password')
+                        <p class="label text-error text-xs mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
+
+                <label class="label flex items-center gap-2 text-xs text-neutral-300 cursor-pointer">
+                    <input type="checkbox" name="remember" value="1" class="checkbox checkbox-sm" @checked(old('remember')) />
+                    Se souvenir de moi
+                </label>
 
                 <button class="wish-login__btn" type="submit">
                     S'identifier

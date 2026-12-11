@@ -60,7 +60,9 @@
                         </button>
                     </form>
                 </div>
-            @else
+            @endauth
+
+            @guest
                 <!-- État invité avec bouton connexion -->
                 <div class="flex items-center gap-3">
                     <div class="hidden sm:flex items-center gap-2">
@@ -74,7 +76,7 @@
                         Se connecter
                     </a>
                 </div>
-            @endauth
+            @endguest
         </div>
     </div>
 </header>
