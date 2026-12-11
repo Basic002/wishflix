@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* vendor/ est ignoré par la détection automatique de Tailwind : on ajoute les vues de
+   pagination de Laravel pour que leurs classes (sm:hidden, sm:flex…) soient générées. */
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
 :root {
   --netflix-black: #141414;
   --netflix-dark: #0f0f0f;
