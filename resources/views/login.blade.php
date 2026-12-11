@@ -66,6 +66,13 @@
                 </button>
             </form>
 
+            @guest
+                <p class="mt-4 text-center text-xs text-neutral-400">
+                    Pas encore de compte ?
+                    <a class="text-white underline hover:text-[#E50914] transition-colors" href="{{ route('register') }}">Créer un compte</a>
+                </p>
+            @endguest
+
             <!-- Bouton rapide compte démo 1-clic -->
             <div class="mt-4 pt-4 border-t border-neutral-800">
                 <form method="POST" action="{{ route('login.demo') }}">

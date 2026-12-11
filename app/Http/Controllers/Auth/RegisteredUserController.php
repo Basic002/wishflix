@@ -20,7 +20,7 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        return view('auth.register');
+        return view('register');
     }
 
     /**
@@ -36,6 +36,8 @@ class RegisteredUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        // Seuls name, email et password sont transmis : is_admin (absent de $fillable)
+        // ne peut pas être fixé par le formulaire, un nouveau compte n'est jamais admin.
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
@@ -46,6 +48,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('home', absolute: false));
+        return redirect(route('home', absolute: false))->with('success', 'Bienvenue sur WishFlix, votre compte est créé !');
     }
 }
