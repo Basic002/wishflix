@@ -111,8 +111,8 @@
                 </a>
             </div>
 
-            <!-- ACTIONS D'ÉDITION & SUPPRESSION (A4) : réservées aux utilisateurs connectés -->
-            @auth
+            <!-- ACTIONS D'ÉDITION & SUPPRESSION (A4) : réservées aux administrateurs -->
+            @can('admin')
             <div class="flex items-center gap-3 mt-4 pt-3 border-t border-neutral-800">
                 <a href="{{ route('games.edit', $game) }}" class="btn btn-sm btn-outline border-neutral-700 hover:border-white text-white">Modifier</a>
 
@@ -122,7 +122,7 @@
                     <button type="submit" class="btn btn-sm btn-error" onclick="return confirm('Confirmer la suppression de ce jeu ?')">Supprimer</button>
                 </form>
             </div>
-            @endauth
+            @endcan
         </div>
     </section>
 @endsection

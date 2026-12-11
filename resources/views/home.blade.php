@@ -61,11 +61,11 @@
                         <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                         <span>Voir la fiche</span>
                     </a>
-                    @auth
+                    @can('admin')
                     <a class="wishflix-btn-info" href="{{ route('games.edit', $featured) }}">
                         <span>Modifier</span>
                     </a>
-                    @endauth
+                    @endcan
                 </div>
             </div>
         </div>

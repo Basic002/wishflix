@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Route;
 // Accueil & Catalogue
 Route::get('/', [GameController::class, 'index'])->name('home');
 
-// Administration du catalogue : réservée aux utilisateurs connectés
-Route::middleware('auth')->group(function () {
+// Back-office du catalogue : invité -> /login, joueur -> 403, admin -> accès
+Route::middleware(['auth', 'can:admin'])->group(function () {
     // CRUD des jeux (A5 : Route::resource)
     Route::resource('games', GameController::class)->except(['index', 'show']);
 
