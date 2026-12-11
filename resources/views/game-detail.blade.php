@@ -48,7 +48,7 @@
                     </span>
                 @endif
                 <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-neutral-800 text-[#46d369] border border-[#46d369]/30">
-                    {{ is_object($game->status) ? $game->status->value : ucfirst($game->status ?? 'Disponible') }}
+                    {{ $game->status_label }}
                 </span>
             </div>
 
@@ -111,7 +111,8 @@
                 </a>
             </div>
 
-            <!-- ACTIONS D'ÉDITION & SUPPRESSION (A4) -->
+            <!-- ACTIONS D'ÉDITION & SUPPRESSION (A4) : réservées aux utilisateurs connectés -->
+            @auth
             <div class="flex items-center gap-3 mt-4 pt-3 border-t border-neutral-800">
                 <a href="{{ route('games.edit', $game) }}" class="btn btn-sm btn-outline border-neutral-700 hover:border-white text-white">Modifier</a>
 
@@ -121,6 +122,7 @@
                     <button type="submit" class="btn btn-sm btn-error" onclick="return confirm('Confirmer la suppression de ce jeu ?')">Supprimer</button>
                 </form>
             </div>
+            @endauth
         </div>
     </section>
 @endsection

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Game;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
 
 class GameService
 {
@@ -24,10 +25,37 @@ class GameService
      */
     public function update(Game $game, array $data, ?UploadedFile $cover = null): Game
     {
+        $oldCover = $game->cover_url;
+
         $data = $this->handleCoverUpload($data, $cover);
         $game->update(Arr::except($data, ['platform_ids', 'cover']));
 
+        if ($oldCover !== $game->cover_url) {
+            $this->deleteUploadedCover($oldCover);
+        }
+
         return $this->syncRelationsAndFeatured($game, $data);
+    }
+
+    /**
+     * Delete a game, its platform links and its uploaded cover file.
+     */
+    public function delete(Game $game): void
+    {
+        $game->platforms()->detach();
+        $game->delete();
+
+        $this->deleteUploadedCover($game->cover_url);
+    }
+
+    /**
+     * Remove a cover file from the public disk if it was uploaded (not an external URL).
+     */
+    private function deleteUploadedCover(?string $coverUrl): void
+    {
+        if ($coverUrl && str_starts_with($coverUrl, '/storage/covers/')) {
+            Storage::disk('public')->delete(substr($coverUrl, strlen('/storage/')));
+        }
     }
 
     /**

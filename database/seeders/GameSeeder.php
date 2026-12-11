@@ -31,8 +31,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2015,
                 'rating' => 4.9,
                 'playtime_hours' => 100,
-                'featured' => true,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'RPG',
                 'platforms' => ['PC', 'PS5', 'Xbox', 'Nintendo Switch'],
             ],
@@ -43,8 +42,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2020,
                 'rating' => 4.7,
                 'playtime_hours' => 60,
-                'featured' => true,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'RPG',
                 'platforms' => ['PC', 'PS5', 'Xbox'],
             ],
@@ -55,8 +53,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2022,
                 'rating' => 4.9,
                 'playtime_hours' => 90,
-                'featured' => true,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Action',
                 'platforms' => ['PC', 'PS5', 'Xbox'],
             ],
@@ -67,8 +64,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2018,
                 'rating' => 4.9,
                 'playtime_hours' => 85,
-                'featured' => true,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Aventure',
                 'platforms' => ['PC', 'PS5', 'Xbox'],
             ],
@@ -79,8 +75,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2023,
                 'rating' => 4.9,
                 'playtime_hours' => 120,
-                'featured' => true,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'RPG',
                 'platforms' => ['PC', 'PS5', 'Xbox'],
             ],
@@ -91,8 +86,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2024,
                 'rating' => 4.8,
                 'playtime_hours' => 45,
-                'featured' => true,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Action',
                 'platforms' => ['PC', 'PS5'],
             ],
@@ -103,8 +97,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2024,
                 'rating' => 4.8,
                 'playtime_hours' => 50,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Action',
                 'platforms' => ['PC', 'PS5'],
             ],
@@ -115,8 +108,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2022,
                 'rating' => 4.9,
                 'playtime_hours' => 35,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Action',
                 'platforms' => ['PC', 'PS5'],
             ],
@@ -127,8 +119,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2022,
                 'rating' => 4.8,
                 'playtime_hours' => 30,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Action',
                 'platforms' => ['PC', 'PS5'],
             ],
@@ -139,8 +130,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2017,
                 'rating' => 4.9,
                 'playtime_hours' => 40,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Aventure',
                 'platforms' => ['PC', 'Nintendo Switch', 'PS5', 'Xbox'],
             ],
@@ -151,8 +141,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2020,
                 'rating' => 4.7,
                 'playtime_hours' => 55,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Aventure',
                 'platforms' => ['PC', 'PS5'],
             ],
@@ -163,8 +152,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2015,
                 'rating' => 4.7,
                 'playtime_hours' => 70,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Action',
                 'platforms' => ['PC', 'PS5', 'Xbox'],
             ],
@@ -175,8 +163,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2023,
                 'rating' => 4.9,
                 'playtime_hours' => 25,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Action',
                 'platforms' => ['PC', 'PS5', 'Xbox'],
             ],
@@ -187,8 +174,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2020,
                 'rating' => 4.9,
                 'playtime_hours' => 50,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Action',
                 'platforms' => ['PC', 'Nintendo Switch', 'PS5', 'Xbox'],
             ],
@@ -199,8 +185,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2021,
                 'rating' => 4.7,
                 'playtime_hours' => 40,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Course',
                 'platforms' => ['PC', 'Xbox'],
             ],
@@ -211,8 +196,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2023,
                 'rating' => 4.6,
                 'playtime_hours' => 35,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Aventure',
                 'platforms' => ['PC', 'PS5', 'Xbox'],
             ],
@@ -223,8 +207,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2022,
                 'rating' => 4.7,
                 'playtime_hours' => 60,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Aventure',
                 'platforms' => ['PC', 'PS5'],
             ],
@@ -235,8 +218,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2022,
                 'rating' => 4.8,
                 'playtime_hours' => 45,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'RPG',
                 'platforms' => ['PC', 'PS5'],
             ],
@@ -247,8 +229,7 @@ class GameSeeder extends Seeder
                 'release_year' => 2018,
                 'rating' => 4.7,
                 'playtime_hours' => 80,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Action',
                 'platforms' => ['PC', 'PS5', 'Xbox'],
             ],
@@ -259,43 +240,39 @@ class GameSeeder extends Seeder
                 'release_year' => 2019,
                 'rating' => 4.9,
                 'playtime_hours' => 45,
-                'featured' => false,
-                'status' => 'Disponible',
+                'status' => 'released',
                 'category' => 'Action',
                 'platforms' => ['PC', 'PS5', 'Xbox'],
             ],
         ];
 
-        foreach ($steamGames as $item) {
+        foreach ($steamGames as $index => $item) {
             $cat = $categories[$item['category']] ?? Category::firstOrCreate(['name' => $item['category']]);
-            $platformNames = $item['platforms'];
 
             $appId = $item['app_id'];
-            $coverUrl = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{$appId}/library_600x900.jpg";
-            $backdropUrl = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{$appId}/library_hero.jpg";
 
-            $game = Game::create([
+            // La factory fournit les valeurs par défaut ; on surcharge avec les vraies données Steam.
+            // L'état featured() n'est appliqué qu'au premier jeu : un seul jeu « à la une ».
+            $factory = $index === 0 ? Game::factory()->featured() : Game::factory();
+
+            $game = $factory->create([
                 'title' => $item['title'],
                 'synopsis' => $item['synopsis'],
                 'release_year' => $item['release_year'],
                 'rating' => $item['rating'],
                 'playtime_hours' => $item['playtime_hours'],
-                'cover_url' => $coverUrl,
-                'backdrop_url' => $backdropUrl,
-                'featured' => $item['featured'],
+                'cover_url' => "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{$appId}/library_600x900.jpg",
+                'backdrop_url' => "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{$appId}/library_hero.jpg",
                 'status' => $item['status'],
                 'category_id' => $cat->id,
             ]);
 
-            $pIds = [];
-            foreach ($platformNames as $pName) {
-                if (isset($platforms[$pName])) {
-                    $pIds[] = $platforms[$pName]->id;
-                }
-            }
-            if (!empty($pIds)) {
-                $game->platforms()->attach($pIds);
-            }
+            $pIds = collect($item['platforms'])
+                ->map(fn (string $name) => $platforms[$name]->id ?? null)
+                ->filter()
+                ->all();
+
+            $game->platforms()->attach($pIds);
         }
     }
 }
