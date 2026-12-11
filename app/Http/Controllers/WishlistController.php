@@ -11,6 +11,17 @@ use Illuminate\View\View;
 class WishlistController extends Controller
 {
     /**
+     * Ajoute un jeu à la wishlist de l'utilisateur connecté, sans doublon.
+     * L'utilisateur vient de la session ($request->user()), jamais du formulaire.
+     */
+    public function store(Request $request, Game $game): RedirectResponse
+    {
+        $request->user()->wishlist()->syncWithoutDetaching([$game->id]);
+
+        return back()->with('success', 'Jeu ajouté à votre wishlist !');
+    }
+
+    /**
      * Affiche la liste des jeux présents dans la wishlist.
      */
     public function index(): View

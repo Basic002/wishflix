@@ -96,12 +96,21 @@
             </ul>
 
             <div class="wish-detail__actions">
-                <button class="wishflix-btn-play border-0">
-                    <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                    <span>Ajouter à ma wishlist</span>
-                </button>
+                @auth
+                    @if (Auth::user()->wishlist->contains($game))
+                        <span class="badge badge-success gap-1 py-3 px-4 font-semibold">✓ Dans votre wishlist</span>
+                    @else
+                        <form method="POST" action="{{ route('wishlist.store', $game) }}" class="inline m-0">
+                            @csrf
+                            <button type="submit" class="wishflix-btn-play border-0">
+                                <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                                <span>Ajouter à ma wishlist</span>
+                            </button>
+                        </form>
+                    @endif
+                @endauth
 
                 <a class="wishflix-btn-info" href="{{ route('wishlist') }}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

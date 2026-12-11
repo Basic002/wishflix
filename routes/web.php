@@ -27,7 +27,12 @@ Route::get('/game/{id}', [GameController::class, 'show'])
     ->whereNumber('id')
     ->name('games.show');
 
-// Wishlist interactive
+// Wishlist de l'utilisateur connecté (A6) : tout utilisateur connecté, admin ou non
+Route::middleware('auth')->group(function () {
+    Route::post('/wishlist/{game}', [WishlistController::class, 'store'])->name('wishlist.store');
+});
+
+// Wishlist interactive (en session, remplacée en Partie B)
 Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
 Route::post('/wishlist/toggle/{id}', [WishlistController::class, 'toggle'])
     ->whereNumber('id')
