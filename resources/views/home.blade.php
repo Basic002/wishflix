@@ -811,15 +811,24 @@
             }
         }
 
-        // 4. MAINTIEN DU DÉFILEMENT VERS LE CATALOGUE SEULEMENT SI UN FILTRE/RECHERCHE/PAGE EST ACTIF
-        @if (request()->filled('search') || request()->filled('category') || (request()->filled('page') && request('page') > 1))
+        // 4. ARRIVÉE DIRECTE SUR LE CATALOGUE QUAND UN FILTRE, UNE RECHERCHE OU UNE PAGE EST DEMANDÉ
+        //    (y compris un retour à la page 1). Saut immédiat (behavior: 'instant') : sans lui,
+        //    le scroll-behavior: smooth du html ferait repartir l'animation depuis le haut.
+        @if (request()->filled('search') || request()->filled('category') || request()->filled('page'))
             (function() {
                 const catalogue = document.getElementById('catalogue-section');
-                if (catalogue) {
-                    setTimeout(() => {
-                        catalogue.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }, 60);
-                }
+                if (!catalogue) return;
+
+                const jump = () => catalogue.scrollIntoView({ behavior: 'instant', block: 'start' });
+                jump();
+
+                // Les images au-dessus du catalogue peuvent encore changer la hauteur de la page :
+                // on se recale une fois tout chargé, sauf si l'utilisateur a déjà fait défiler.
+                let userScrolled = false;
+                ['wheel', 'touchstart', 'keydown'].forEach(evt =>
+                    window.addEventListener(evt, () => { userScrolled = true; }, { once: true, passive: true })
+                );
+                window.addEventListener('load', () => { if (!userScrolled) jump(); });
             })();
         @else
             // Au chargement normal de l'accueil, s'assurer de rester tout en haut sur le carrousel 3D

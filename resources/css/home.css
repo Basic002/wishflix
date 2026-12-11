@@ -555,3 +555,9 @@
   color: #ffffff !important;
   border-color: #404040 !important;
 }
+
+/* Arrivée sur le catalogue (pagination, filtres, recherche) : on laisse la place
+   de la barre de navigation fixe pour que le titre « Tout le Catalogue » reste visible. */
+#catalogue-section {
+  scroll-margin-top: 5.5rem;
+}
