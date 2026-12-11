@@ -64,9 +64,11 @@
 #### Question 7
 - **Question** : Exécutez `./vendor/bin/sail artisan route:list`. Combien de routes existent ? Retrouvez-vous l'URL de la question 6 ?
 - **Réponse** :
-  - Les routes déclarées apparaissent dans la liste : `GET /`, `GET /game/{id}`, `GET /wishlist`, `GET /login`, ainsi que la route `GET /up` configurée pour le health check.
+  - `route:list` affiche **34 routes** au total (« Showing [34] routes ») dans l'état actuel du projet :
+    - **26 routes de l'application** (`route:list --except-vendor`) : `/`, `game/{id}`, les 3 routes de la wishlist, les 4 routes d'authentification (`login` en GET et POST, `login/demo`, `logout`) et les 3 CRUD `Route::resource` (5 routes pour `games`, 6 pour `categories`, 6 pour `platforms`).
+    - **8 routes ajoutées par le framework et les paquets** : `up` (health check), `storage/{path}` en GET et PUT (disque local), et 5 routes `_debugbar/...` de la Debugbar.
   - L'URL `/up` de la question 6 y est bien présente.
-- **Méthode** : Commande `./vendor/bin/sail artisan route:list` exécutée dans le conteneur.
+- **Méthode** : Commandes `./vendor/bin/sail artisan route:list` et `./vendor/bin/sail artisan route:list --except-vendor` exécutées dans le conteneur.
 
 #### Question 8
 - **Question** : Dans `config/app.php`, trouvez la ligne qui définit `'name'`. Quelle fonction est utilisée pour lire la valeur ? Que se passerait-il si `APP_NAME` était absent du `.env` ?
