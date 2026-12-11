@@ -280,16 +280,23 @@
 ## Séance 4 — N+1
 
 ### Diagnostic avant eager loading (A3.3)
-- **Nombre total de requêtes sur l'accueil** : 23 requêtes (pour 20 jeux affichés dans le catalogue avec leur catégorie et plateformes).
+> Mesures relevées dans l'onglet *Queries* de la Debugbar sur `GET /` (base issue de `migrate:fresh --seed` : 20 jeux), en retirant temporairement tous les `with(['category', 'platforms'])` de `GameController::index` pour la mesure « avant ». Les 3 requêtes de session (`sessions`) sont incluses dans les totaux.
+
+- **Nombre total de requêtes sur l'accueil** : **71 requêtes**, pour environ 130 ms de temps SQL cumulé.
+  - 9 requêtes « utiles » : jeu à la une, podium des 6 mieux notés, `count(*)` et page de 9 jeux de la pagination, catégories avec `withCount`, catégories avec `withAvg`, et les 3 rangées RPG / Action / Aventure.
+  - 3 requêtes de session.
+  - **59 requêtes N+1** : 30 pour les catégories et 29 pour les plateformes, une par jeu affiché (un même jeu peut apparaître dans plusieurs blocs de la page).
 - **SQL de la requête qui se répète (problème N+1)** :
   ```sql
   select * from `categories` where `categories`.`id` = ? limit 1
   ```
-  Cette même requête est exécutée individuellement 20 fois (une fois par jeu pour charger sa relation `category`). De façon similaire, chaque jeu exécute une requête additionnelle pour ses plateformes associées.
+  Cette requête est exécutée **30 fois**, une fois par jeu pour charger sa relation `category`. De la même façon, la requête de jointure `platforms` / `game_platform` (`where game_platform.game_id = ?`) est exécutée **29 fois**, une par jeu pour ses plateformes.
 
 ### Mesure après correction (A4.3)
-- **Nombre total de requêtes après correction** : 5 requêtes sur la page d'accueil (en incluant le jeu à la une, le podium des 6 jeux les mieux notés, les catégories avec leurs compteurs, et les 9 jeux paginés du catalogue avec eager loading).
-- **Gain constaté** : Réduction drastique d'environ **78% du nombre de requêtes SQL** (passage de 23+ requêtes à seulement 5).
+- **Nombre total de requêtes après correction** : **24 requêtes**, pour environ 24 ms de temps SQL cumulé.
+  - Les mêmes 9 requêtes « utiles » et 3 requêtes de session.
+  - 12 requêtes d'eager loading : 2 (`categories` + `platforms`) pour chacune des 6 listes de jeux chargées.
+- **Gain constaté** : **47 requêtes en moins (71 → 24, soit −66 %)**, et un temps SQL divisé par environ 5 (130 ms → 24 ms). Surtout, le nombre de requêtes ne dépend plus du nombre de jeux affichés : il reste fixe, alors qu'il augmentait de 2 par jeu avant la correction.
 - **Ce que `with(['category', 'platforms'])` a changé dans le SQL exécuté** :
   Au lieu de déclencher une requête `SELECT` unitaire dans chaque itération de la boucle (`N+1`), Eloquent intercepte les clés étrangères (`category_id` et IDs des jeux), et exécute seulement deux requêtes groupées d'eager loading :
   1. `select * from `categories` where `categories`.`id` in (1, 2, 3, 4, ...)`
