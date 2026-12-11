@@ -528,6 +528,28 @@
   transition: all 0.2s ease !important;
 }
 
+/* Boutons de page : la vue Tailwind de Laravel les met en bg-white, alors que le
+   texte hérite du blanc du thème sombre -> chiffres invisibles. On les passe en sombre. */
+.wish-pagination nav a,
+.wish-pagination nav span[aria-disabled="true"] > span,
+.wish-pagination nav span:not([aria-current]) > span.relative {
+  background-color: #1f1f1f !important;
+  color: #e5e5e5 !important;
+  border-color: #333333 !important;
+}
+
+/* Boutons désactivés (« Précédent » en page 1, « Suivant » en dernière page) */
+.wish-pagination nav span[aria-disabled="true"] > span {
+  color: #6b6b6b !important;
+  cursor: not-allowed;
+}
+
+/* Texte « Showing 1 to 9 of 20 results » */
+.wish-pagination nav p,
+.wish-pagination nav p span {
+  color: #a3a3a3 !important;
+}
+
 .wish-pagination nav a:hover {
   background-color: #262626 !important;
   color: #ffffff !important;
