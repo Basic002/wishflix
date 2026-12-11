@@ -120,18 +120,22 @@
                 </a>
             </div>
 
-            <!-- ACTIONS D'ÉDITION & SUPPRESSION (A4) : réservées aux administrateurs -->
-            @can('admin')
+            <!-- ACTIONS D'ÉDITION & SUPPRESSION : selon la GamePolicy (Bonus 3) -->
+            @canany(['update', 'delete'], $game)
             <div class="flex items-center gap-3 mt-4 pt-3 border-t border-neutral-800">
-                <a href="{{ route('games.edit', $game) }}" class="btn btn-sm btn-outline border-neutral-700 hover:border-white text-white">Modifier</a>
+                @can('update', $game)
+                    <a href="{{ route('games.edit', $game) }}" class="btn btn-sm btn-outline border-neutral-700 hover:border-white text-white">Modifier</a>
+                @endcan
 
-                <form method="POST" action="{{ route('games.destroy', $game) }}" class="inline m-0">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-error" onclick="return confirm('Confirmer la suppression de ce jeu ?')">Supprimer</button>
-                </form>
+                @can('delete', $game)
+                    <form method="POST" action="{{ route('games.destroy', $game) }}" class="inline m-0">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-error" onclick="return confirm('Confirmer la suppression de ce jeu ?')">Supprimer</button>
+                    </form>
+                @endcan
             </div>
-            @endcan
+            @endcanany
         </div>
     </section>
 @endsection

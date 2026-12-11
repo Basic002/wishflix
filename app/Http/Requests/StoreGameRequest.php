@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Game;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -13,7 +14,7 @@ class StoreGameRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()->can('admin');
+        return $this->user()->can('create', Game::class);
     }
 
     /**

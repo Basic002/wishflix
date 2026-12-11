@@ -5,16 +5,23 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\PlatformController;
 use App\Http\Controllers\WishlistController;
+use App\Models\Game;
 use Illuminate\Support\Facades\Route;
 
 // Accueil & Catalogue
 Route::get('/', [GameController::class, 'index'])->name('home');
 
-// Back-office du catalogue : invité -> /login, joueur -> 403, admin -> accès
-Route::middleware(['auth', 'can:admin'])->group(function () {
-    // CRUD des jeux (A5 : Route::resource)
-    Route::resource('games', GameController::class)->except(['index', 'show']);
+// Back-office des jeux (Bonus 3 : GamePolicy) : invité -> /login, joueur -> 403, admin -> accès
+Route::middleware('auth')->group(function () {
+    Route::resource('games', GameController::class)
+        ->except(['index', 'show'])
+        ->middlewareFor(['create', 'store'], 'can:create,'.Game::class)
+        ->middlewareFor(['edit', 'update'], 'can:update,game')
+        ->middlewareFor('destroy', 'can:delete,game');
+});
 
+// Back-office des catégories et plateformes (Bonus 2) : Gate admin
+Route::middleware(['auth', 'can:admin'])->group(function () {
     // CRUD des catégories (Partie B - US1)
     Route::resource('categories', CategoryController::class)->except(['show']);
 
