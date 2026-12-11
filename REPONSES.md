@@ -448,3 +448,67 @@
      `ImplicitRouteBinding::resolveForRoute()` appelle `$instance->resolveRouteBinding($parameterValue, $route->bindingFieldFor($parameterName))` sur le modèle `Model` (qui délègue à `resolveRouteBindingQuery($this, $value, $field)->first()`).
   3. **Quelle exception produit la 404 ?**
      Si `resolveRouteBinding(...)` renvoie `null` (aucun enregistrement trouvé en base), `resolveForRoute()` lève une **`Illuminate\Database\Eloquent\ModelNotFoundException`**, que le gestionnaire d'exceptions de Laravel convertit automatiquement en réponse HTTP **404 Not Found**.
+
+---
+
+## Séance 6 — Sous le capot
+
+### C1 — Qui vous renvoie vers `/login` ?
+
+- **Chemin suivi** :
+  - `vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php` → méthodes `handle()`, `authenticate()`, `unauthenticated()` et `redirectTo()`
+  - `vendor/laravel/framework/src/Illuminate/Auth/AuthenticationException.php` → méthode `redirectTo()`
+  - `vendor/laravel/framework/src/Illuminate/Foundation/Exceptions/Handler.php` → méthodes `render()` puis `unauthenticated()`
+  - `vendor/laravel/framework/src/Illuminate/Foundation/Configuration/ApplicationBuilder.php` → méthode `withMiddleware()`
+- **Réponses** :
+  1. **Quelle exception le middleware lance-t-il ?**
+     `handle()` appelle `authenticate($request, $guards)`, qui teste `$this->auth->guard($guard)->check()` pour chaque garde (la garde `web` par défaut). Si aucune garde ne trouve d'utilisateur connecté, `unauthenticated()` lance une **`Illuminate\Auth\AuthenticationException`** (message `Unauthenticated.`). Le troisième argument de l'exception est l'URL de redirection : `null` si la requête attend du JSON, sinon `$this->redirectTo($request)`.
+  2. **Où est-elle transformée en redirection ?**
+     Dans `Handler::render()`, le `match (true)` envoie toute `AuthenticationException` vers `Handler::unauthenticated()`. Cette méthode récupère l'URL avec `$exception->redirectTo($request)` puis renvoie `redirect()->guest($redirectTo)`. `guest()` (dans `Illuminate/Routing/Redirector.php`) mémorise d'abord l'URL demandée comme **URL « intended »** dans la session : c'est elle que `redirect()->intended()` réutilise après la connexion (étape A4 : on revient sur `/games/create`).
+  3. **Pourquoi la route de connexion doit-elle s'appeler `login` ?**
+     Le middleware ne connaît aucune URL en dur : il appelle un callback. Ce callback est déclaré par défaut dans `ApplicationBuilder::withMiddleware()` : `->redirectGuestsTo(fn () => route('login'))`. Le framework génère donc l'URL à partir du **nom** de route `login`. Si aucune route ne portait ce nom, `route('login')` lèverait une `RouteNotFoundException` (erreur 500) au lieu de rediriger. On pourrait changer ce comportement avec `$middleware->redirectGuestsTo(...)` dans `bootstrap/app.php`.
+  4. **Que reçoit une requête qui attend du JSON ?**
+     `Handler::unauthenticated()` teste d'abord `shouldReturnJson()` et renvoie alors `response()->json(['message' => 'Unauthenticated.'], 401)`, sans redirection. Dans WishFlix, `bootstrap/app.php` déclare `shouldRenderJsonWhen(... $request->is('api/*') || $request->expectsJson())`.
+     Vérification : `curl -H "Accept: application/json" http://localhost/wishlist` renvoie **401** avec `{"message":"Unauthenticated."}`.
+
+---
+
+### C2 — Comment `Auth::attempt()` vérifie le mot de passe ?
+
+- **Chemin suivi** :
+  - `app/Http/Requests/Auth/LoginRequest.php` → méthode `authenticate()`
+  - `vendor/laravel/framework/src/Illuminate/Auth/SessionGuard.php` → méthodes `attempt()`, `hasValidCredentials()`, `login()` et `updateSession()`
+  - `vendor/laravel/framework/src/Illuminate/Auth/EloquentUserProvider.php` → méthodes `retrieveByCredentials()` et `validateCredentials()`
+  - `vendor/laravel/framework/src/Illuminate/Hashing/BcryptHasher.php` et `AbstractHasher.php` → méthode `check()`
+- **Réponses** :
+  1. **Dans quel ordre l'utilisateur est-il cherché puis le mot de passe vérifié ?**
+     - `LoginRequest::authenticate()` vérifie d'abord la limite de tentatives (`ensureIsNotRateLimited()`), puis appelle `Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))`.
+     - **1. Recherche de l'utilisateur** : `SessionGuard::attempt()` appelle `$this->provider->retrieveByCredentials($credentials)`. Dans `EloquentUserProvider`, cette méthode **retire du tableau toutes les clés qui contiennent `password`**, puis ajoute un `where` par clé restante (`where('email', ...)`) et exécute `->first()`. Le mot de passe ne sert donc jamais à chercher l'utilisateur en SQL.
+     - **2. Vérification du mot de passe** : `attempt()` appelle `hasValidCredentials($user, $credentials)`, qui renvoie `false` si l'utilisateur est `null`, sinon délègue à `$this->provider->validateCredentials($user, $credentials)`.
+  2. **Quelle méthode compare la saisie à l'empreinte ?**
+     `EloquentUserProvider::validateCredentials()` lit l'empreinte avec `$user->getAuthPassword()` puis appelle **`$this->hasher->check($plain, $hashed)`**. Pour bcrypt, `BcryptHasher::check()` vérifie que l'empreinte est bien au format bcrypt, puis `AbstractHasher::check()` appelle la fonction PHP **`password_verify($value, $hashedValue)`** : elle relit le sel et le coût stockés dans l'empreinte (`$2y$12$…`), hache la saisie avec eux et compare les deux résultats.
+  3. **Que fait `attempt()` quand les identifiants sont bons ?**
+     - `rehashPasswordIfRequired()` : ré-hache et enregistre le mot de passe si `needsRehash()` indique que l'empreinte ne correspond plus au réglage actuel (coût bcrypt modifié, par exemple).
+     - **`login($user, $remember)`** : `updateSession()` enregistre l'identifiant de l'utilisateur dans la session (`login_web_…`) et **régénère l'identifiant de session** ; un cookie « se souvenir de moi » est mis en file si `$remember` vaut `true` ; l'événement `Login` est déclenché ; `setUser()` mémorise l'utilisateur pour la suite de la requête.
+     - `attempt()` renvoie `true`. En cas d'échec, il déclenche l'événement `Failed` et renvoie `false` : `LoginRequest` incrémente alors le compteur de tentatives et lance une `ValidationException` sur le champ `email` (message `auth.failed`).
+     - Tout le corps d'`attempt()` est exécuté dans un `Timebox` : la réponse prend toujours au moins le même temps, que l'email existe ou non, pour qu'on ne puisse pas deviner les comptes existants en chronométrant les réponses.
+
+---
+
+### C3 — Où la valeur liée quitte-t-elle le SQL ?
+
+- **Chemin suivi** :
+  - `vendor/laravel/framework/src/Illuminate/Database/Connection.php` → méthodes `select()`, `getPdoForSelect()`, `bindValues()` et `prepareBindings()`
+  - `vendor/laravel/framework/src/Illuminate/Database/Connectors/Connector.php` → propriété `$options`
+- **Réponses** :
+  1. **À quel moment le texte SQL est-il envoyé à la base, et à quel moment les valeurs ?**
+     Dans `Connection::select()` :
+     1. `$this->getPdoForSelect($useReadPdo)->prepare($query)` envoie **le texte SQL seul**, avec ses `?` (`SELECT id, title, rating FROM games WHERE title LIKE ?`). La base l'analyse et le compile à ce moment-là, sans aucune valeur.
+     2. `$this->bindValues($statement, $this->prepareBindings($bindings))` associe chaque valeur à son `?` : pour chaque binding, `bindValues()` appelle `$statement->bindValue($key + 1, $value, $type)`, avec le type `PDO::PARAM_INT` pour un entier, `PDO::PARAM_LOB` pour une ressource, sinon `PDO::PARAM_STR`.
+     3. `$statement->execute()` envoie **les valeurs**, séparément de la requête, puis `fetchAll()` lit les résultats.
+
+     C'est bien le cas dans WishFlix : `Connector::$options` fixe `PDO::ATTR_EMULATE_PREPARES => false`, donc PDO utilise de vraies requêtes préparées côté MariaDB. Vérification dans Tinker : `DB::connection()->getPdo()->getAttribute(PDO::ATTR_EMULATE_PREPARES)` renvoie `false`.
+  2. **Quelle classe PHP (pas Laravel) fait le travail ?**
+     L'extension **PDO** de PHP : la connexion est un objet `PDO` (ici sa sous-classe `Pdo\Mysql`), et `prepare()` renvoie un **`PDOStatement`**, dont les méthodes `bindValue()` et `execute()` font l'envoi. Laravel ne fait qu'appeler ces méthodes.
+  3. **Pourquoi une apostrophe dans la valeur ne peut-elle plus fermer la chaîne SQL ?**
+     Parce que la valeur ne fait jamais partie du texte SQL. La requête a été analysée par la base au moment de `prepare()`, quand elle ne contenait qu'un `?`. La valeur `zzz' UNION SELECT id, email, password FROM users -- x` arrive ensuite comme une simple donnée de type chaîne pour ce `?` : l'apostrophe y est un caractère comme un autre, et la base cherche littéralement un titre contenant ce texte. Résultat de l'étape A8.3 : `[]`.
