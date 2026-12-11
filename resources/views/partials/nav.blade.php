@@ -1,3 +1,6 @@
+@auth
+    @php($wishlistCount = Auth::user()->wishlist()->count())
+@endauth
 <header class="wishflix-navbar fixed top-0 inset-x-0 z-50 transition-all duration-300" id="main-navbar" aria-label="Navigation principale">
     <div class="wishflix-navbar__inner max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between">
         <!-- Logo et menu gauche -->
@@ -15,7 +18,9 @@
                 </a>
                 <a class="wishflix-navlink {{ request()->routeIs('wishlist') ? 'wishflix-navlink--active' : '' }}" href="{{ route('wishlist') }}">
                     Ma Wishlist
-                    <span class="wishflix-navlink__badge" id="nav-wishlist-badge">{{ count(session('wishlist', [1, 2, 3])) }}</span>
+                    @auth
+                        <span class="wishflix-navlink__badge" id="nav-wishlist-badge">{{ $wishlistCount }}</span>
+                    @endauth
                 </a>
                 @can('admin')
                 <a class="wishflix-navlink {{ request()->routeIs('categories.*') ? 'wishflix-navlink--active' : '' }}" href="{{ route('categories.index') }}">
@@ -36,9 +41,11 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                 </svg>
-                <span class="absolute -top-1.5 -right-2 bg-[#E50914] text-white text-[0.65rem] font-bold rounded-full w-4 h-4 flex items-center justify-center" id="nav-wishlist-badge-mobile">
-                    {{ count(session('wishlist', [1, 2, 3])) }}
-                </span>
+                @auth
+                    <span class="absolute -top-1.5 -right-2 bg-[#E50914] text-white text-[0.65rem] font-bold rounded-full w-4 h-4 flex items-center justify-center" id="nav-wishlist-badge-mobile">
+                        {{ $wishlistCount }}
+                    </span>
+                @endauth
             </a>
 
             @auth

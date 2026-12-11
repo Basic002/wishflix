@@ -7,9 +7,6 @@
 @endsection
 
 @section('content')
-    @php
-        $wishlist = session('wishlist', [1, 2, 3]);
-    @endphp
     @if ($featured)
     <!-- 0. AFFICHE NETFLIX "JEU À LA UNE" -->
     <section class="relative w-full overflow-hidden border-b border-neutral-800/80 bg-[#0a0a0a]" style="position: relative; width: 100%; overflow: hidden; min-height: 560px; padding-top: 6rem; padding-bottom: 3.5rem;" aria-label="Jeu à la une">
@@ -190,18 +187,18 @@
                     <span>Voir la fiche du jeu</span>
                 </a>
 
-                <button
-                    class="wishflix-btn-info"
-                    id="hero-wishlist-btn"
-                    type="button"
-                    onclick="toggleHeroWishlist(event)"
-                    data-game-id="{{ $featuredGames[0]->id }}"
-                >
-                    <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24" id="hero-wishlist-icon">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                    <span id="hero-wishlist-label">Ajouter à ma liste</span>
-                </button>
+                @auth
+                    {{-- Formulaire du jeu affiché : son action suit le carrousel (script plus bas) --}}
+                    <form method="POST" action="{{ route('wishlist.store', $featuredGames[0]) }}" class="inline m-0" id="hero-wishlist-form">
+                        @csrf
+                        <button class="wishflix-btn-info" id="hero-wishlist-btn" type="submit">
+                            <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24" id="hero-wishlist-icon">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            <span id="hero-wishlist-label">Ajouter à ma liste</span>
+                        </button>
+                    </form>
+                @endauth
             </div>
 
             <!-- Indicateurs / Points de progression 3D -->
@@ -420,6 +417,9 @@
 
     <!-- SCRIPTS POUR L'EXPÉRIENCE 3D & INTERACTIVITÉ -->
     <script>
+        // US2 : identifiants de la wishlist de l'utilisateur connecté (fournis par le contrôleur, une seule requête)
+        const wishlistIds = @json($wishlistIds);
+
         // 1. MOTEUR DU CARROUSEL 3D (COVERFLOW PERSPECTIVE)
         (function() {
             const cards = Array.from(document.querySelectorAll('.wishflix-3d-card'));
@@ -537,14 +537,12 @@
                             }
                         }, 180);
 
-                        // Mise à jour du bouton wishlist héro
-                        const heroBtn = document.getElementById('hero-wishlist-btn');
+                        // Mise à jour du bouton wishlist héro (formulaire POST vers le jeu affiché)
+                        const heroForm = document.getElementById('hero-wishlist-form');
                         const gameId = card.getAttribute('data-id');
-                        if (heroBtn && gameId) {
-                            heroBtn.setAttribute('data-game-id', gameId);
-                            const cardBtn = document.querySelector(`button.game-card__btn-wishlist[data-game-id="${gameId}"]`);
-                            const isWished = cardBtn && cardBtn.classList.contains('active');
-                            updateHeroWishlistBtn(isWished);
+                        if (heroForm && gameId) {
+                            heroForm.setAttribute('action', `{{ url('/wishlist') }}/${gameId}`);
+                            updateHeroWishlistBtn(wishlistIds.includes(Number(gameId)));
                         }
                     } else {
                         const nonActiveInner = card.querySelector('.wishflix-3d-card__inner');
@@ -791,29 +789,16 @@
             }
         }
 
-        // 3. GESTION DU BOUTON WISHLIST DU HERO
-        function toggleHeroWishlist(event) {
-            const btn = document.getElementById('hero-wishlist-btn');
-            if (!btn) return;
-            const gameId = btn.getAttribute('data-game-id');
-            if (gameId) {
-                toggleWishlist(event, gameId);
-                setTimeout(() => {
-                    const cardBtn = document.querySelector(`button.game-card__btn-wishlist[data-game-id="${gameId}"]`);
-                    const isWished = cardBtn && cardBtn.classList.contains('active');
-                    updateHeroWishlistBtn(isWished);
-                }, 150);
-            }
-        }
-
+        // 3. BOUTON WISHLIST DU HERO : déjà dans la wishlist -> désactivé, sinon formulaire d'ajout
         function updateHeroWishlistBtn(isWished) {
             const label = document.getElementById('hero-wishlist-label');
             const icon = document.getElementById('hero-wishlist-icon');
             const btn = document.getElementById('hero-wishlist-btn');
             if (!btn) return;
+            btn.disabled = isWished;
             if (isWished) {
                 btn.classList.add('bg-red-950/80', 'border-[#E50914]', 'text-red-200');
-                if (label) label.textContent = 'Dans ma liste (Retirer)';
+                if (label) label.textContent = 'Dans ma wishlist';
                 if (icon) {
                     icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />';
                 }

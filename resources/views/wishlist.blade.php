@@ -14,7 +14,7 @@
                 <p>Vos jeux favoris sauvegardés pour vos prochaines sessions gaming</p>
             </div>
             <div class="px-3.5 py-1.5 rounded-full bg-neutral-900 border border-neutral-700/80 text-xs font-semibold text-neutral-300">
-                <span id="wishlist-total-count">{{ $count }}</span> {{ $count > 1 ? 'jeux dans votre liste' : 'jeu dans votre liste' }}
+                {{ $games->count() }} {{ $games->count() > 1 ? 'jeux dans votre liste' : 'jeu dans votre liste' }}
             </div>
         </header>
 
@@ -81,7 +81,7 @@
                                     <span>Fiche</span>
                                 </a>
 
-                                <form method="POST" action="{{ route('wishlist.remove', $game->id) }}" class="inline m-0" onsubmit="return handleWishlistRemove(event, {{ $game->id }})">
+                                <form method="POST" action="{{ route('wishlist.destroy', $game) }}" class="inline m-0">
                                     @csrf
                                     @method('DELETE')
                                     <button
@@ -118,49 +118,4 @@
         @endif
     </section>
 
-    <!-- Script de suppression fluide AJAX -->
-    <script>
-        async function handleWishlistRemove(event, gameId) {
-            event.preventDefault();
-            const card = document.getElementById(`wishlist-card-${gameId}`);
-            if (!card) return;
-
-            try {
-                const response = await fetch(`/wishlist/toggle/${gameId}`, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    }
-                });
-
-                if (response.ok) {
-                    const data = await response.json();
-                    
-                    // Animation de suppression fluide
-                    card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-                    card.style.opacity = '0';
-                    card.style.transform = 'scale(0.9)';
-                    
-                    setTimeout(() => {
-                        card.remove();
-                        // Mise à jour des compteurs
-                        const badgeNav = document.getElementById('nav-wishlist-badge');
-                        const badgeMobile = document.getElementById('nav-wishlist-badge-mobile');
-                        const totalCount = document.getElementById('wishlist-total-count');
-                        if (badgeNav) badgeNav.textContent = data.count;
-                        if (badgeMobile) badgeMobile.textContent = data.count;
-                        if (totalCount) totalCount.textContent = data.count;
-
-                        if (data.count === 0) {
-                            window.location.reload();
-                        }
-                    }, 300);
-                }
-            } catch (err) {
-                console.error(err);
-            }
-        }
-    </script>
 @endsection

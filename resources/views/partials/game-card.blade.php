@@ -1,7 +1,3 @@
-@php
-    $isInWishlist = isset($wishlist) ? in_array($game->id, $wishlist) : in_array($game->id, session('wishlist', [1, 2, 3]));
-@endphp
-
 <article class="game-card group" aria-label="Jeu {{ $game->title }}">
     <figure class="game-card__cover">
         <img
@@ -72,24 +68,19 @@
                 <span>Fiche</span>
             </a>
 
-            <button
-                type="button"
-                class="game-card__btn-wishlist {{ $isInWishlist ? 'active bg-[#E50914] border-[#E50914]' : '' }}"
-                onclick="toggleWishlist(event, {{ $game->id }})"
-                title="{{ $isInWishlist ? 'Retirer de ma wishlist' : 'Ajouter à ma wishlist' }}"
-                aria-label="{{ $isInWishlist ? 'Retirer de la wishlist' : 'Ajouter à la wishlist' }}"
-                data-game-id="{{ $game->id }}"
-            >
-                @if ($isInWishlist)
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                    </svg>
+            {{-- US2 : badge si le jeu est déjà dans la wishlist, sinon bouton « Ajouter » (rien pour un invité) --}}
+            @auth
+                @if (in_array($game->id, $wishlistIds ?? []))
+                    <span class="badge badge-success badge-sm font-semibold">✓ Dans ma wishlist</span>
                 @else
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
+                    <form method="POST" action="{{ route('wishlist.store', $game) }}" class="inline m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-xs btn-outline text-white border-neutral-600 hover:bg-[#E50914] hover:border-[#E50914]" aria-label="Ajouter {{ $game->title }} à ma wishlist">
+                            + Ajouter
+                        </button>
+                    </form>
                 @endif
-            </button>
+            @endauth
         </div>
     </div>
 </article>

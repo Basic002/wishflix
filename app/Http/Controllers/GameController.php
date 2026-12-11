@@ -72,6 +72,9 @@ class GameController extends Controller
         // 5. Jeux tendance pour le grand carrousel 3D Hero (toujours 6 jeux)
         $featuredGames = $topRated;
 
+        // 6. US2 : identifiants de la wishlist de l'utilisateur, en une seule requête ([] pour un invité)
+        $wishlistIds = $request->user()?->wishlist()->pluck('games.id')->all() ?? [];
+
         return view('home', [
             'games' => $games,
             'categories' => $categories,
@@ -80,6 +83,7 @@ class GameController extends Controller
             'featuredGames' => $featuredGames,
             'topRated' => $topRated,
             'topRatedGames' => $topRated,
+            'wishlistIds' => $wishlistIds,
             'rpgGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'RPG'))->orderByDesc('rating')->orderByDesc('id')->get(),
             'actionGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'Action'))->orderByDesc('rating')->orderByDesc('id')->get(),
             'adventureGames' => Game::with(['category', 'platforms'])->whereHas('category', fn ($q) => $q->where('name', 'Aventure'))->orderByDesc('rating')->orderByDesc('id')->get(),

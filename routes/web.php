@@ -27,19 +27,12 @@ Route::get('/game/{id}', [GameController::class, 'show'])
     ->whereNumber('id')
     ->name('games.show');
 
-// Wishlist de l'utilisateur connecté (A6) : tout utilisateur connecté, admin ou non
+// Wishlist de l'utilisateur connecté (A6, US1) : tout utilisateur connecté, admin ou non
 Route::middleware('auth')->group(function () {
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
     Route::post('/wishlist/{game}', [WishlistController::class, 'store'])->name('wishlist.store');
+    Route::delete('/wishlist/{game}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
 });
-
-// Wishlist interactive (en session, remplacée en Partie B)
-Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
-Route::post('/wishlist/toggle/{id}', [WishlistController::class, 'toggle'])
-    ->whereNumber('id')
-    ->name('wishlist.toggle');
-Route::delete('/wishlist/{id}', [WishlistController::class, 'remove'])
-    ->whereNumber('id')
-    ->name('wishlist.remove');
 
 // Connexion 1-clic au compte démo (login / logout sont fournis par Breeze dans routes/auth.php)
 Route::post('/login/demo', [AuthController::class, 'demoLogin'])

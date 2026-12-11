@@ -57,7 +57,7 @@
       </footer>
     </div>
 
-    <!-- Script global pour la navbar et la gestion globale de la wishlist -->
+    <!-- Script global : navbar et notifications -->
     <script>
       // 1. Navbar réactive au scroll
       (function() {
@@ -95,62 +95,6 @@
         }, 3200);
       }
 
-      // 3. Gestion globale AJAX de la Wishlist (Toggle instantané)
-      async function toggleWishlist(event, gameId) {
-        if (event) {
-          event.preventDefault();
-          event.stopPropagation();
-        }
-
-        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-        try {
-          const response = await fetch(`/wishlist/toggle/${gameId}`, {
-            method: 'POST',
-            headers: {
-              'X-CSRF-TOKEN': token,
-              'Accept': 'application/json',
-              'Content-Type': 'application/json'
-            }
-          });
-
-          if (response.ok) {
-            const data = await response.json();
-
-            // Mise à jour de tous les boutons pour ce jeu
-            const buttons = document.querySelectorAll(`button[data-game-id="${gameId}"]`);
-            buttons.forEach(btn => {
-              if (data.in_wishlist) {
-                btn.classList.add('active', 'bg-[#E50914]', 'border-[#E50914]');
-                btn.setAttribute('title', 'Retirer de ma wishlist');
-                btn.innerHTML = `
-                  <svg class="w-3.5 h-3.5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                  </svg>
-                `;
-              } else {
-                btn.classList.remove('active', 'bg-[#E50914]', 'border-[#E50914]');
-                btn.setAttribute('title', 'Ajouter à ma wishlist');
-                btn.innerHTML = `
-                  <svg class="w-3.5 h-3.5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                  </svg>
-                `;
-              }
-            });
-
-            // Mise à jour des badges dans la navbar
-            const badge = document.getElementById('nav-wishlist-badge');
-            const badgeMobile = document.getElementById('nav-wishlist-badge-mobile');
-            if (badge) badge.textContent = data.count;
-            if (badgeMobile) badgeMobile.textContent = data.count;
-
-            showToast(data.message, data.in_wishlist ? '✓' : 'ℹ');
-          }
-        } catch (error) {
-          console.error('Erreur wishlist:', error);
-        }
-      }
     </script>
   </body>
 </html>
