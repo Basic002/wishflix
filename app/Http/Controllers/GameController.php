@@ -148,8 +148,7 @@ class GameController extends Controller
      */
     public function destroy(Game $game)
     {
-        $game->platforms()->detach();
-        $game->delete();
+        $this->games->delete($game);
 
         return redirect()->route('home')->with('success', 'Jeu supprimé !');
     }

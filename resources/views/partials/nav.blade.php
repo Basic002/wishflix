@@ -17,6 +17,7 @@
                     Ma Wishlist
                     <span class="wishflix-navlink__badge" id="nav-wishlist-badge">{{ count(session('wishlist', [1, 2, 3])) }}</span>
                 </a>
+                @auth
                 <a class="wishflix-navlink {{ request()->routeIs('categories.*') ? 'wishflix-navlink--active' : '' }}" href="{{ route('categories.index') }}">
                     Catégories
                 </a>
@@ -24,6 +25,7 @@
                     Plateformes
                 </a>
                 <a href="{{ route('games.create') }}" class="btn btn-sm btn-primary btn-outline text-white border-neutral-700 hover:bg-[#E50914] hover:border-[#E50914]">Nouveau jeu</a>
+                @endauth
             </nav>
         </div>
 

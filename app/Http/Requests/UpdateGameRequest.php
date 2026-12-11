@@ -36,8 +36,21 @@ class UpdateGameRequest extends FormRequest
                 'string',
                 'max:500',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if ($value && ! str_starts_with($value, '/storage/') && ! filter_var($value, FILTER_VALIDATE_URL)) {
-                        $fail('Le champ URL de la jaquette doit être une URL valide.');
+                    if (! $value) {
+                        return;
+                    }
+
+                    // Jaquette uploadée : chemin local /storage/covers/<fichier>, sans remontée de dossier
+                    if (str_starts_with($value, '/storage/covers/') && ! str_contains($value, '..')) {
+                        return;
+                    }
+
+                    // Sinon : URL http(s) uniquement, sans caractères qui casseraient un url('…') CSS
+                    $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
+                    if (! filter_var($value, FILTER_VALIDATE_URL)
+                        || ! in_array($scheme, ['http', 'https'], true)
+                        || preg_match('/[\'"()\\\\\s]/', $value)) {
+                        $fail('Le champ URL de la jaquette doit être une URL http(s) valide.');
                     }
                 },
             ],

@@ -30,7 +30,7 @@ class GameFactory extends Factory
             'playtime_hours' => fake()->numberBetween(15, 120),
             'cover_url' => "https://via.assets.so/game.png?id={$id}&q=95&w=300&h=450&fit=cover",
             'featured' => false,
-            'status' => fake()->randomElement(['Disponible', 'Bientôt disponible', 'En cours']),
+            'status' => fake()->randomElement(['released', 'upcoming', 'early_access']),
             'category_id' => Category::factory(),
         ];
     }

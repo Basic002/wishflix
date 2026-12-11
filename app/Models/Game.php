@@ -47,6 +47,19 @@ class Game extends Model
         return $this->backdrop_url ?: $this->cover_url;
     }
 
+    /**
+     * Libellé français du statut (released / upcoming / early_access).
+     */
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'released' => 'Sorti',
+            'upcoming' => 'À venir',
+            'early_access' => 'Accès anticipé',
+            default => (string) $this->status,
+        };
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
