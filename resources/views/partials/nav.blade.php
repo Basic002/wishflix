@@ -81,7 +81,11 @@
                         <span class="text-xs text-neutral-400 font-medium">Invité</span>
                     </div>
 
-                    <a class="wishflix-btn-netflix text-xs font-semibold px-4 py-2 rounded bg-[#E50914] text-white hover:bg-[#b80710] transition-colors shadow-lg shadow-red-950/40" href="{{ route('login') }}">
+                    <a class="wish-nav-register whitespace-nowrap text-xs font-semibold px-3 sm:px-4 py-2 rounded text-white transition-colors" href="{{ route('register') }}">
+                        S'inscrire
+                    </a>
+
+                    <a class="wishflix-btn-netflix whitespace-nowrap text-xs font-semibold px-3 sm:px-4 py-2 rounded bg-[#E50914] text-white hover:bg-[#b80710] transition-colors shadow-lg shadow-red-950/40" href="{{ route('login') }}">
                         Se connecter
                     </a>
                 </div>

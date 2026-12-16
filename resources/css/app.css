@@ -41,6 +41,17 @@ html, body {
   box-shadow: 0 4px 25px rgba(0, 0, 0, 0.8) !important;
 }
 
+/* Bouton « S'inscrire » des invités : contour discret à côté du bouton rouge « Se connecter ».
+   Écrit en CSS classique, car la feuille DaisyUI remet border-width à 0 par-dessus les utilitaires Tailwind. */
+.wish-nav-register {
+  border: 1px solid #525252;
+}
+
+.wish-nav-register:hover {
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
 /* LOGO WISHFLIX AVEC EFFET 3D NÉON & DÉGRADÉ PREMIUM */
 .wishflix-brand {
   text-decoration: none;
