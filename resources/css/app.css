@@ -38,6 +38,23 @@ html, body {
   border-color: revert-layer;
 }
 
+/* Même problème pour les champs et les boutons : le reset DaisyUI « button, input, select,
+   textarea { padding: 0; font-size: 100%; color: inherit; background-color: transparent… } »
+   annulait les classes Tailwind (pl-10 de la recherche, text-xs et bg-neutral-800 du bouton
+   Déconnexion…). Les composants DaisyUI (.btn, .input…) ne sont pas touchés. */
+button,
+input,
+select,
+textarea {
+  padding: revert-layer;
+  margin: revert-layer;
+  font-size: revert-layer;
+  font-weight: revert-layer;
+  line-height: revert-layer;
+  color: revert-layer;
+  background-color: revert-layer;
+}
+
 /* NAVBAR STYLE NETFLIX SANS BARRE NOIRE */
 .wishflix-navbar {
   background: linear-gradient(180deg, rgba(16, 16, 16, 0.95) 0%, rgba(16, 16, 16, 0.65) 55%, transparent 100%) !important;
