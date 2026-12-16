@@ -8,7 +8,6 @@
 
 @section('content')
     @if ($featured)
-    <!-- 0. AFFICHE NETFLIX "JEU À LA UNE" -->
     <section class="relative w-full overflow-hidden border-b border-neutral-800/80 bg-[#0a0a0a]" style="position: relative; width: 100%; overflow: hidden; min-height: 560px; padding-top: 6rem; padding-bottom: 3.5rem;" aria-label="Jeu à la une">
         <img
             src="{{ $featured->hero_backdrop }}"
@@ -70,13 +69,10 @@
     @endif
 
     @if ($featuredGames->isNotEmpty())
-    <!-- 1. GRAND CARROUSEL 3D IMMERSIF (COVERFLOW 3D PERSPECTIVE) -->
     <section class="wishflix-3d-hero" id="hero-3d-carousel" aria-label="Sélection 3D des jeux tendance">
-        <!-- Fond d'ambiance dynamique flouté réagissant au jeu actif -->
         <div class="wishflix-3d-hero__ambient" id="ambient-backdrop" style="background-image: url('{{ $featuredGames[0]->hero_backdrop }}');"></div>
         <div class="wishflix-3d-hero__vignette" aria-hidden="true"></div>
 
-        <!-- Scène 3D avec perspective -->
         <div class="wishflix-3d-stage" id="stage-3d">
             <div class="wishflix-3d-track" id="track-3d">
                 @foreach ($featuredGames as $index => $game)
@@ -129,7 +125,6 @@
                 @endforeach
             </div>
 
-            <!-- Flèches de navigation 3D -->
             <button class="wishflix-3d-nav wishflix-3d-nav--prev" id="btn-3d-prev" aria-label="Jeu précédent">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -143,7 +138,6 @@
             </button>
         </div>
 
-        <!-- Panneau d'informations dynamiques synchronisé avec le jeu 3D actif -->
         <div class="wishflix-3d-info" id="info-3d">
             <div class="wishflix-3d-info__badge" id="info-rank">
                 <span class="wishflix-3d-info__n">W</span>
@@ -188,8 +182,7 @@
                 </a>
 
                 @auth
-                    {{-- Formulaire du jeu affiché : son action suit le carrousel (script plus bas) --}}
-                    <form method="POST" action="{{ route('wishlist.store', $featuredGames[0]) }}" class="inline m-0" id="hero-wishlist-form">
+                    <form method="POST" action="{{ route('wishlist.store', $featuredGames[0]) }}" class="inline m-0" id="hero-wishlist-form" data-wishlist-form>
                         @csrf
                         <button class="wishflix-btn-info" id="hero-wishlist-btn" type="submit">
                             <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24" id="hero-wishlist-icon">
@@ -201,7 +194,6 @@
                 @endauth
             </div>
 
-            <!-- Indicateurs / Points de progression 3D -->
             <div class="wishflix-3d-dots" id="dots-3d">
                 @foreach ($featuredGames as $index => $game)
                     <button class="wishflix-3d-dot {{ $index === 0 ? 'active' : '' }}" data-index="{{ $index }}" aria-label="Aller au jeu {{ $index + 1 }}"></button>
@@ -211,7 +203,6 @@
     </section>
     @endif
 
-    <!-- 2. RANGÉE : MIEUX NOTÉS (PODIUM A1) -->
     <section class="wishflix-row" aria-labelledby="row-trending">
         <div class="wishflix-row__header">
             <h2 class="wishflix-row__title" id="row-trending">
@@ -231,7 +222,6 @@
         </div>
     </section>
 
-    <!-- 3. RANGÉE : JEUX DE RÔLE (RPG) -->
     @if ($rpgGames->isNotEmpty())
         <section class="wishflix-row" aria-labelledby="row-rpg">
             <div class="wishflix-row__header">
@@ -253,7 +243,6 @@
         </section>
     @endif
 
-    <!-- 4. RANGÉE : ACTION & COMBATS -->
     @if ($actionGames->isNotEmpty())
         <section class="wishflix-row" aria-labelledby="row-action">
             <div class="wishflix-row__header">
@@ -275,7 +264,6 @@
         </section>
     @endif
 
-    <!-- BONUS US3 : PODIUM DES CATÉGORIES LES MIEUX NOTÉES -->
     @if (isset($topCategories) && $topCategories->isNotEmpty())
         <section class="wishflix-row mt-6 mb-8" aria-labelledby="row-top-categories">
             <div class="wishflix-row__header">
@@ -302,7 +290,6 @@
         </section>
     @endif
 
-    <!-- 5. SECTION CATALOGUE COMPLET AVEC RECHERCHE, FILTRE PAR CATÉGORIE ET PAGINATION (A2, A5, A6, US1, US2) -->
     <section class="wish-section" id="catalogue-section" aria-labelledby="catalogue-title">
         <header class="wish-section__header mb-6">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
@@ -315,7 +302,6 @@
                     </p>
                 </div>
 
-                <!-- Pills de catégories avec liens directs (A2 / A5) -->
                 <div class="flex items-center gap-2 flex-wrap" id="category-pills">
                     <a href="{{ route('home', array_filter(['search' => request('search')])) }}"
                        class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {{ !request('category') ? 'active bg-[#E50914] text-white shadow-md' : 'bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white hover:border-neutral-700' }}">
@@ -330,10 +316,8 @@
                 </div>
             </div>
 
-            <!-- Formulaire de filtrage et recherche GET (A2, A5, US1, US2) -->
             <form method="GET" action="{{ route('home') }}" class="wish-filter-form">
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <!-- Champ de recherche par titre (US1) -->
                     <div class="relative flex-1">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-neutral-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -349,7 +333,6 @@
                         />
                     </div>
 
-                    <!-- Sélecteur de catégorie (A2, A5) -->
                     <select
                         name="category"
                         class="px-4 py-2.5 bg-neutral-900 border border-neutral-700 rounded-lg text-sm text-white focus:outline-none focus:border-[#E50914] transition-colors cursor-pointer"
@@ -363,7 +346,6 @@
                         @endforeach
                     </select>
 
-                    <!-- Bouton Filtrer -->
                     <button
                         type="submit"
                         class="px-5 py-2.5 bg-[#E50914] hover:bg-[#b80710] text-white font-semibold rounded-lg text-sm transition-colors shadow flex items-center justify-center gap-2"
@@ -374,7 +356,6 @@
                         <span>Filtrer</span>
                     </button>
 
-                    <!-- Lien Réinitialiser (US2) -->
                     @if (request()->hasAny(['search', 'category']))
                         <a
                             href="{{ route('home') }}"
@@ -390,7 +371,6 @@
             </form>
         </header>
 
-        <!-- Grille complète des jeux -->
         <div class="wish-home__grid" id="catalogue-grid">
             @forelse ($games as $game)
                 <div class="catalog-item">
@@ -409,18 +389,26 @@
             @endforelse
         </div>
 
-        <!-- Pagination du catalogue (A6) -->
         <div class="mt-8 flex justify-center wish-pagination">
             {{ $games->links() }}
         </div>
     </section>
 
-    <!-- SCRIPTS POUR L'EXPÉRIENCE 3D & INTERACTIVITÉ -->
     <script>
-        // US2 : identifiants de la wishlist de l'utilisateur connecté (fournis par le contrôleur, une seule requête)
         const wishlistIds = @json($wishlistIds);
 
-        // 1. MOTEUR DU CARROUSEL 3D (COVERFLOW PERSPECTIVE)
+        document.addEventListener('wishlist:change', (event) => {
+            const { game_id: gameId, in_wishlist: inWishlist } = event.detail;
+            const index = wishlistIds.indexOf(gameId);
+            if (inWishlist && index === -1) wishlistIds.push(gameId);
+            if (!inWishlist && index !== -1) wishlistIds.splice(index, 1);
+
+            const heroForm = document.getElementById('hero-wishlist-form');
+            if (heroForm && heroForm.getAttribute('action').endsWith(`/${gameId}`)) {
+                updateHeroWishlistBtn(inWishlist);
+            }
+        });
+
         (function() {
             const cards = Array.from(document.querySelectorAll('.wishflix-3d-card'));
             const dots = Array.from(document.querySelectorAll('.wishflix-3d-dot'));
@@ -429,7 +417,6 @@
             const container = document.getElementById('hero-3d-carousel');
             const ambient = document.getElementById('ambient-backdrop');
 
-            // Éléments du panneau d'information
             const infoRankText = document.getElementById('info-rank-text');
             const infoTitle = document.getElementById('info-title');
             const infoMatchVal = document.getElementById('info-match-val');
@@ -475,21 +462,18 @@
                 const zStep = isMobile ? -80 : -140;
 
                 cards.forEach((card, idx) => {
-                    // Calcul de la distance relative avec enveloppement modulo (-floor(count/2) .. +floor(count/2))
                     let diff = idx - activeIndex;
                     while (diff > count / 2) diff -= count;
                     while (diff < -count / 2) diff += count;
 
                     const prevDiff = card._diff;
 
-                    // Élimination radicale des cartes qui volent à travers l'écran lors du wrap-around :
-                    // On téléporte silencieusement la carte hors champ à opacité 0 sans transition
                     if (prevDiff !== undefined && ((prevDiff <= -2 && diff >= 2) || (prevDiff >= 2 && diff <= -2) || Math.abs(diff - prevDiff) > 2)) {
                         card.style.transition = 'none';
                         const entryDiff = diff > 0 ? 3 : -3;
                         card.style.transform = getTransformForDiff(entryDiff, isMobile, spacing, zStep);
                         card.style.opacity = '0';
-                        void card.offsetWidth; // Force la validation du layout synchrone
+                        void card.offsetWidth;
                         card.style.transition = '';
                     }
 
@@ -497,14 +481,12 @@
                     card.classList.remove('active');
 
                     if (diff === 0) {
-                        // Carte active au premier plan avec élévation Z fluide sans filtre lourd
                         card.classList.add('active');
                         card.style.transform = getTransformForDiff(0, isMobile, spacing, zStep);
                         card.style.opacity = '1';
                         card.style.zIndex = '10';
                         card.style.pointerEvents = 'auto';
 
-                        // Synchronisation des informations
                         const title = card.getAttribute('data-title');
                         const rank = card.getAttribute('data-rank');
                         const rating = card.getAttribute('data-rating');
@@ -529,7 +511,6 @@
                         if (infoDesc) infoDesc.textContent = desc;
                         if (infoLink) infoLink.setAttribute('href', url);
 
-                        // Décalage du décodage du fond d'ambiance pour ne pas saturer le thread GPU au début du slide
                         clearTimeout(ambientTimer);
                         ambientTimer = setTimeout(() => {
                             if (ambient && backdrop) {
@@ -537,7 +518,6 @@
                             }
                         }, 180);
 
-                        // Mise à jour du bouton wishlist héro (formulaire POST vers le jeu affiché)
                         const heroForm = document.getElementById('hero-wishlist-form');
                         const gameId = card.getAttribute('data-id');
                         if (heroForm && gameId) {
@@ -568,23 +548,20 @@
                     }
                 });
 
-                // Indicateurs dots
                 dots.forEach((dot, dIdx) => {
                     dot.classList.toggle('active', dIdx === activeIndex);
                 });
             }
 
-            // Variables de tilt découplées pour 60fps sans saccade
             let currentTiltX = 0;
             let currentTiltY = 0;
             let targetTiltX = 0;
             let targetTiltY = 0;
             let isHoveringActive = false;
             let tiltRafId = null;
-            const MAX_TILT_X = 11;  // Limite verticale : 11 degrés max
-            const MAX_TILT_Y = 16;  // Limite horizontale : 16 degrés max
+            const MAX_TILT_X = 11;
+            const MAX_TILT_Y = 16;
 
-            // Préchargement immédiat des affiches de fond pour un défilement 100% instantané
             cards.forEach(card => {
                 const backdrop = card.getAttribute('data-backdrop');
                 if (backdrop) {
@@ -597,7 +574,6 @@
                 if (isTransitioning) return;
                 isTransitioning = true;
 
-                // Réinitialisation douce de l'inclinaison sur la carte active sortante
                 const currentActiveInner = document.querySelector('.wishflix-3d-card.active .wishflix-3d-card__inner');
                 if (currentActiveInner) {
                     currentActiveInner.style.transition = 'transform 0.25s ease';
@@ -622,7 +598,6 @@
                 if (transitionTimeout) clearTimeout(transitionTimeout);
                 transitionTimeout = setTimeout(() => {
                     isTransitioning = false;
-                    // Déverrouillage de la transition sur le conteneur intérieur pour un tilt instantané
                     const newActiveInner = document.querySelector('.wishflix-3d-card.active .wishflix-3d-card__inner');
                     if (newActiveInner) newActiveInner.style.transition = '';
                 }, 300);
@@ -636,12 +611,10 @@
                 goTo(activeIndex - 1);
             }
 
-            // Clic sur une carte pour la placer au centre
             cards.forEach(card => {
                 card.addEventListener('click', function() {
                     const idx = parseInt(this.getAttribute('data-index'), 10);
                     if (idx === activeIndex) {
-                        // Si déjà active, redirection vers la fiche
                         const url = this.getAttribute('data-url');
                         if (url) window.location.href = url;
                     } else {
@@ -650,11 +623,9 @@
                 });
             });
 
-            // Boutons de navigation
             nextBtn?.addEventListener('click', () => { next(); resetAuto(); });
             prevBtn?.addEventListener('click', () => { prev(); resetAuto(); });
 
-            // Points de navigation
             dots.forEach(dot => {
                 dot.addEventListener('click', function() {
                     const idx = parseInt(this.getAttribute('data-index'), 10);
@@ -663,14 +634,12 @@
                 });
             });
 
-            // Navigation au clavier (flèches gauche / droite)
             window.addEventListener('keydown', (e) => {
                 if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
                 if (e.key === 'ArrowLeft') { prev(); resetAuto(); }
                 if (e.key === 'ArrowRight') { next(); resetAuto(); }
             });
 
-            // Animation d'inclinaison 3D holographique ultra-fluide sur l'élément intérieur (ne perturbe pas le carrousel)
             function renderTiltStep() {
                 currentTiltX += (targetTiltX - currentTiltX) * 0.28;
                 currentTiltY += (targetTiltY - currentTiltY) * 0.28;
@@ -695,7 +664,6 @@
                     }
                 }
 
-                // Arrêt automatique de la boucle dès stabilisation
                 const diff = Math.abs(currentTiltX - targetTiltX) + Math.abs(currentTiltY - targetTiltY);
                 if (diff > 0.04 || isHoveringActive) {
                     tiltRafId = requestAnimationFrame(renderTiltStep);
@@ -753,7 +721,6 @@
                 }
             }, { passive: true });
 
-            // Défilement automatique avec pause au survol
             function startAuto() {
                 if (autoTimer) clearInterval(autoTimer);
                 autoTimer = setInterval(next, 5000);
@@ -776,12 +743,10 @@
 
             window.addEventListener('resize', update3DLayout);
 
-            // Initialisation
             update3DLayout();
             startAuto();
         })();
 
-        // 2. SCROLL HORIZONTAL DES RANGÉES
         function scrollRow(sliderId, distance) {
             const slider = document.getElementById(sliderId);
             if (slider) {
@@ -789,7 +754,6 @@
             }
         }
 
-        // 3. BOUTON WISHLIST DU HERO : déjà dans la wishlist -> désactivé, sinon formulaire d'ajout
         function updateHeroWishlistBtn(isWished) {
             const label = document.getElementById('hero-wishlist-label');
             const icon = document.getElementById('hero-wishlist-icon');
@@ -811,9 +775,6 @@
             }
         }
 
-        // 4. ARRIVÉE DIRECTE SUR LE CATALOGUE QUAND UN FILTRE, UNE RECHERCHE OU UNE PAGE EST DEMANDÉ
-        //    (y compris un retour à la page 1). Saut immédiat (behavior: 'instant') : sans lui,
-        //    le scroll-behavior: smooth du html ferait repartir l'animation depuis le haut.
         @if (request()->filled('search') || request()->filled('category') || request()->filled('page'))
             (function() {
                 const catalogue = document.getElementById('catalogue-section');
@@ -822,8 +783,6 @@
                 const jump = () => catalogue.scrollIntoView({ behavior: 'instant', block: 'start' });
                 jump();
 
-                // Les images au-dessus du catalogue peuvent encore changer la hauteur de la page :
-                // on se recale une fois tout chargé, sauf si l'utilisateur a déjà fait défiler.
                 let userScrolled = false;
                 ['wheel', 'touchstart', 'keydown'].forEach(evt =>
                     window.addEventListener(evt, () => { userScrolled = true; }, { once: true, passive: true })
@@ -831,7 +790,6 @@
                 window.addEventListener('load', () => { if (!userScrolled) jump(); });
             })();
         @else
-            // Au chargement normal de l'accueil, s'assurer de rester tout en haut sur le carrousel 3D
             if (window.location.hash) {
                 history.replaceState(null, document.title, window.location.pathname + window.location.search);
             }

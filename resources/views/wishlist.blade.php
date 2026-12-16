@@ -13,15 +13,14 @@
                 <h1>Ma Wishlist</h1>
                 <p>Vos jeux favoris sauvegardés pour vos prochaines sessions gaming</p>
             </div>
-            <div class="px-3.5 py-1.5 rounded-full bg-neutral-900 border border-neutral-700/80 text-xs font-semibold text-neutral-300">
+            <div class="px-3.5 py-1.5 rounded-full bg-neutral-900 border border-neutral-700/80 text-xs font-semibold text-neutral-300" id="wishlist-total">
                 {{ $games->count() }} {{ $games->count() > 1 ? 'jeux dans votre liste' : 'jeu dans votre liste' }}
             </div>
         </header>
 
-        @if ($games->isNotEmpty())
-            <div class="wish-wishlist__grid" id="wishlist-grid">
+            <div class="wish-wishlist__grid" id="wishlist-grid" @if ($games->isEmpty()) hidden @endif>
                 @foreach ($games as $game)
-                    <article class="game-card group" id="wishlist-card-{{ $game->id }}" aria-label="Jeu {{ $game->title }}">
+                    <article class="game-card group" id="wishlist-card-{{ $game->id }}" data-wishlist-card="{{ $game->id }}" aria-label="Jeu {{ $game->title }}">
                         <figure class="game-card__cover">
                             <img
                                 src="{{ $game->cover_url }}"
@@ -35,7 +34,6 @@
                                 <span>{{ number_format($game->rating, 1) }}</span>
                             </div>
 
-                            <!-- Badges de toutes les plateformes disponibles sur l'affiche -->
                             @if ($game->platforms && $game->platforms->isNotEmpty())
                                 <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1 z-10 flex-wrap max-w-[90%]" aria-label="Plateformes disponibles">
                                     @foreach ($game->platforms as $platform)
@@ -81,7 +79,7 @@
                                     <span>Fiche</span>
                                 </a>
 
-                                <form method="POST" action="{{ route('wishlist.destroy', $game) }}" class="inline m-0">
+                                <form method="POST" action="{{ route('wishlist.destroy', $game) }}" class="inline m-0" data-wishlist-form>
                                     @csrf
                                     @method('DELETE')
                                     <button
@@ -100,9 +98,8 @@
                     </article>
                 @endforeach
             </div>
-        @else
-            <!-- État vide Netflix -->
-            <div class="py-20 text-center bg-neutral-900/30 rounded-2xl border border-neutral-800/80 max-w-xl mx-auto my-8 p-8" id="wishlist-empty-state">
+
+            <div class="py-20 text-center bg-neutral-900/30 rounded-2xl border border-neutral-800/80 max-w-xl mx-auto my-8 p-8" id="wishlist-empty-state" @if ($games->isNotEmpty()) hidden @endif>
                 <div class="w-16 h-16 rounded-full bg-neutral-800/80 flex items-center justify-center mx-auto mb-4 text-2xl text-neutral-500">
                     ✚
                 </div>
@@ -115,7 +112,18 @@
                     <span>→</span>
                 </a>
             </div>
-        @endif
     </section>
+
+    <script>
+        document.addEventListener('wishlist:change', (event) => {
+            if (event.detail.in_wishlist) return;
+
+            const count = event.detail.count;
+            document.getElementById('wishlist-total').textContent =
+                `${count} ${count > 1 ? 'jeux dans votre liste' : 'jeu dans votre liste'}`;
+            document.getElementById('wishlist-grid').hidden = count === 0;
+            document.getElementById('wishlist-empty-state').hidden = count !== 0;
+        });
+    </script>
 
 @endsection

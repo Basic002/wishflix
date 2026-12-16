@@ -3,15 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Game;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class WishlistController extends Controller
 {
-    /**
-     * US1 : la wishlist de l'utilisateur connecté, relations chargées d'avance (pas de N+1).
-     */
     public function index(Request $request): View
     {
         $games = $request->user()
@@ -22,24 +20,31 @@ class WishlistController extends Controller
         return view('wishlist', ['games' => $games]);
     }
 
-    /**
-     * A6 : ajoute un jeu à la wishlist de l'utilisateur connecté, sans doublon.
-     * L'utilisateur vient de la session ($request->user()), jamais du formulaire.
-     */
-    public function store(Request $request, Game $game): RedirectResponse
+    public function store(Request $request, Game $game): RedirectResponse|JsonResponse
     {
         $request->user()->wishlist()->syncWithoutDetaching([$game->id]);
 
-        return back()->with('success', 'Jeu ajouté à votre wishlist !');
+        return $this->respond($request, $game, true, 'Jeu ajouté à votre wishlist !');
     }
 
-    /**
-     * US1 : retire un jeu de la wishlist de l'utilisateur connecté.
-     */
-    public function destroy(Request $request, Game $game): RedirectResponse
+    public function destroy(Request $request, Game $game): RedirectResponse|JsonResponse
     {
         $request->user()->wishlist()->detach($game->id);
 
-        return back()->with('success', 'Jeu retiré de votre wishlist.');
+        return $this->respond($request, $game, false, 'Jeu retiré de votre wishlist.');
+    }
+
+    private function respond(Request $request, Game $game, bool $inWishlist, string $message): RedirectResponse|JsonResponse
+    {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'game_id' => $game->id,
+                'in_wishlist' => $inWishlist,
+                'count' => $request->user()->wishlist()->count(),
+                'message' => $message,
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 }

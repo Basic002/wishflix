@@ -8,13 +8,11 @@
         />
         <div class="game-card__overlay"></div>
 
-        <!-- Badge de note dorée -->
         <div class="game-card__top-badge">
             <span>★</span>
             <span>{{ number_format($game->rating, 1) }}</span>
         </div>
 
-        <!-- Badges de toutes les plateformes disponibles sur l'affiche -->
         @if ($game->platforms && $game->platforms->isNotEmpty())
             <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1 z-10 flex-wrap max-w-[90%]" aria-label="Plateformes disponibles">
                 @foreach ($game->platforms as $platform)
@@ -68,18 +66,17 @@
                 <span>Fiche</span>
             </a>
 
-            {{-- US2 : badge si le jeu est déjà dans la wishlist, sinon bouton « Ajouter » (rien pour un invité) --}}
             @auth
-                @if (in_array($game->id, $wishlistIds ?? []))
-                    <span class="badge badge-success badge-sm font-semibold">✓ Dans ma wishlist</span>
-                @else
-                    <form method="POST" action="{{ route('wishlist.store', $game) }}" class="inline m-0">
+                @php($inWishlist = in_array($game->id, $wishlistIds ?? []))
+                <span data-wishlist-game="{{ $game->id }}">
+                    <span class="badge badge-success badge-sm font-semibold" data-wishlist-added @unless ($inWishlist) hidden @endunless>✓ Dans ma wishlist</span>
+                    <form method="POST" action="{{ route('wishlist.store', $game) }}" class="inline m-0" data-wishlist-form @if ($inWishlist) hidden @endif>
                         @csrf
                         <button type="submit" class="btn btn-xs btn-outline text-white border-neutral-600 hover:bg-[#E50914] hover:border-[#E50914]" aria-label="Ajouter {{ $game->title }} à ma wishlist">
                             + Ajouter
                         </button>
                     </form>
-                @endif
+                </span>
             @endauth
         </div>
     </div>

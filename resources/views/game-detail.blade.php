@@ -56,7 +56,6 @@
                 {{ $game->synopsis }}
             </p>
 
-            <!-- US2 : PLATEFORMES DU JEU -->
             <div class="wish-detail__platforms-section">
                 <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">Plateformes disponibles :</h4>
                 <div class="flex flex-wrap gap-2">
@@ -73,7 +72,6 @@
                 </div>
             </div>
 
-            <!-- FAITS / CARACTÉRISTIQUES -->
             <ul class="wish-detail__facts" aria-label="Informations sur le jeu">
                 <li class="wish-detail__fact-item">
                     <span class="wish-detail__fact-label">Note des joueurs</span>
@@ -97,10 +95,10 @@
 
             <div class="wish-detail__actions">
                 @auth
-                    @if (Auth::user()->wishlist->contains($game))
-                        <span class="badge badge-success gap-1 py-3 px-4 font-semibold">✓ Dans votre wishlist</span>
-                    @else
-                        <form method="POST" action="{{ route('wishlist.store', $game) }}" class="inline m-0">
+                    @php($inWishlist = Auth::user()->wishlist->contains($game))
+                    <span class="inline-flex" data-wishlist-game="{{ $game->id }}">
+                        <span class="badge badge-success gap-1 py-3 px-4 font-semibold" data-wishlist-added @unless ($inWishlist) hidden @endunless>✓ Dans votre wishlist</span>
+                        <form method="POST" action="{{ route('wishlist.store', $game) }}" class="inline m-0" data-wishlist-form @if ($inWishlist) hidden @endif>
                             @csrf
                             <button type="submit" class="wishflix-btn-play border-0">
                                 <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2.5" viewBox="0 0 24 24">
@@ -109,7 +107,7 @@
                                 <span>Ajouter à ma wishlist</span>
                             </button>
                         </form>
-                    @endif
+                    </span>
                 @endauth
 
                 <a class="wishflix-btn-info" href="{{ route('wishlist') }}">
@@ -120,7 +118,6 @@
                 </a>
             </div>
 
-            <!-- ACTIONS D'ÉDITION & SUPPRESSION : selon la GamePolicy (Bonus 3) -->
             @canany(['update', 'delete'], $game)
             <div class="flex items-center gap-3 mt-4 pt-3 border-t border-neutral-800">
                 @can('update', $game)

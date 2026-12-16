@@ -6,21 +6,18 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'WishFlix — Regardez vos jeux préférés')</title>
     
-    <!-- Préconnexion ultra-rapide aux CDNs d'images et de polices -->
     <link rel="preconnect" href="https://shared.fastly.steamstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://shared.fastly.steamstatic.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- DaisyUI CDN -->
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.min.css" rel="stylesheet" type="text/css" />
 
     @vite(['resources/css/app.css'])
     @yield('styles')
   </head>
   <body class="bg-[#141414] text-white font-['Inter',sans-serif] selection:bg-[#E50914] selection:text-white">
-    <!-- Notification Toast flottant -->
     <div id="wishflix-toast" class="fixed bottom-6 right-6 z-50 transform translate-y-12 opacity-0 pointer-events-none transition-all duration-300 px-5 py-3 rounded-lg bg-neutral-900/95 border border-neutral-700 text-white text-sm font-semibold shadow-2xl flex items-center gap-3 backdrop-blur-md">
         <span id="wishflix-toast-icon" class="text-emerald-400 text-lg font-bold">✓</span>
         <span id="wishflix-toast-msg">Opération réussie</span>
@@ -57,9 +54,7 @@
       </footer>
     </div>
 
-    <!-- Script global : navbar et notifications -->
     <script>
-      // 1. Navbar réactive au scroll
       (function() {
         const nav = document.getElementById('main-navbar');
         if (!nav) return;
@@ -74,7 +69,6 @@
         handleScroll();
       })();
 
-      // 2. Toast global notification
       let toastTimer = null;
       function showToast(message, icon = '✓') {
         const toast = document.getElementById('wishflix-toast');
@@ -94,6 +88,47 @@
           toast.classList.remove('translate-y-0', 'opacity-100');
         }, 3200);
       }
+
+      document.addEventListener('submit', async (event) => {
+        const form = event.target.closest('form[data-wishlist-form]');
+        if (!form) return;
+        event.preventDefault();
+
+        const button = form.querySelector('button[type="submit"]');
+        if (button) button.disabled = true;
+
+        let data;
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: new FormData(form),
+          });
+          if (!response.ok) throw new Error(response.status);
+          data = await response.json();
+        } catch (error) {
+          form.submit();
+          return;
+        }
+
+        if (button) button.disabled = false;
+
+        document.querySelectorAll(`[data-wishlist-game="${data.game_id}"]`).forEach((wrapper) => {
+          wrapper.querySelector('[data-wishlist-added]')?.toggleAttribute('hidden', !data.in_wishlist);
+          wrapper.querySelector('form[data-wishlist-form]')?.toggleAttribute('hidden', data.in_wishlist);
+        });
+
+        if (!data.in_wishlist) {
+          document.querySelectorAll(`[data-wishlist-card="${data.game_id}"]`).forEach((card) => card.remove());
+        }
+
+        document.querySelectorAll('[data-wishlist-count]').forEach((badge) => {
+          badge.textContent = data.count;
+        });
+
+        document.dispatchEvent(new CustomEvent('wishlist:change', { detail: data }));
+        showToast(data.message, '✓');
+      });
 
     </script>
   </body>

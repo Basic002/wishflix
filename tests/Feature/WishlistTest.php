@@ -7,9 +7,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Séance 6 (Parties A et B) : wishlist de l'utilisateur connecté, en base (table game_user).
- */
 class WishlistTest extends TestCase
 {
     use RefreshDatabase;
@@ -94,20 +91,55 @@ class WishlistTest extends TestCase
             ->assertSee('Votre liste est vide');
     }
 
+    public function test_adding_with_ajax_returns_json_without_redirect(): void
+    {
+        $user = User::factory()->create();
+        [$game, $other] = Game::factory()->count(2)->create();
+        $user->wishlist()->attach($other);
+
+        $this->actingAs($user)
+            ->postJson(route('wishlist.store', $game))
+            ->assertOk()
+            ->assertExactJson([
+                'game_id' => $game->id,
+                'in_wishlist' => true,
+                'count' => 2,
+                'message' => 'Jeu ajouté à votre wishlist !',
+            ]);
+    }
+
+    public function test_removing_with_ajax_returns_json_without_redirect(): void
+    {
+        $user = User::factory()->create();
+        $game = Game::factory()->create();
+        $user->wishlist()->attach($game);
+
+        $this->actingAs($user)
+            ->deleteJson(route('wishlist.destroy', $game))
+            ->assertOk()
+            ->assertJson(['game_id' => $game->id, 'in_wishlist' => false, 'count' => 0]);
+
+        $this->assertDatabaseCount('game_user', 0);
+    }
+
+    public function test_guest_ajax_request_gets_401(): void
+    {
+        $this->postJson(route('wishlist.store', Game::factory()->create()))->assertUnauthorized();
+    }
+
     public function test_game_page_shows_badge_once_the_game_is_in_the_wishlist(): void
     {
         $user = User::factory()->create();
         $game = Game::factory()->create();
 
-        $this->actingAs($user)->get(route('games.show', $game))
-            ->assertSee('Ajouter à ma wishlist')
-            ->assertDontSee('Dans votre wishlist');
+        $before = $this->actingAs($user)->get(route('games.show', $game))->getContent();
+        $this->assertMatchesRegularExpression('/data-wishlist-added\s+hidden/', $before);
+        $this->assertDoesNotMatchRegularExpression('/data-wishlist-form\s+hidden/', $before);
 
         $user->wishlist()->attach($game);
 
-        // fresh() : l'utilisateur garde sinon en mémoire la wishlist chargée à la requête précédente.
-        $this->actingAs($user->fresh())->get(route('games.show', $game))
-            ->assertSee('Dans votre wishlist')
-            ->assertDontSee('Ajouter à ma wishlist');
+        $after = $this->actingAs($user->fresh())->get(route('games.show', $game))->getContent();
+        $this->assertDoesNotMatchRegularExpression('/data-wishlist-added\s+hidden/', $after);
+        $this->assertMatchesRegularExpression('/data-wishlist-form\s+hidden/', $after);
     }
 }
