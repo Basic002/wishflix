@@ -25,6 +25,19 @@ html, body {
   scroll-behavior: smooth;
 }
 
+/* BORDURES TAILWIND : la feuille DaisyUI (CDN, chargée sans couche CSS) contient le reset
+   « *, ::before, ::after { border-width: 0; border-color: currentColor } ». Sans couche, il passe
+   devant toutes les classes Tailwind 4 (rangées dans @layer utilities) : border, border-t,
+   border-neutral-700… n'avaient aucun effet. revert-layer annule ce reset et rend la main à
+   Tailwind ; les composants DaisyUI (.btn, .input…) gardent leurs bordures, plus spécifiques. */
+*,
+::before,
+::after {
+  border-width: revert-layer;
+  border-style: revert-layer;
+  border-color: revert-layer;
+}
+
 /* NAVBAR STYLE NETFLIX SANS BARRE NOIRE */
 .wishflix-navbar {
   background: linear-gradient(180deg, rgba(16, 16, 16, 0.95) 0%, rgba(16, 16, 16, 0.65) 55%, transparent 100%) !important;
