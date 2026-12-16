@@ -36,6 +36,15 @@ class UserFactory extends Factory
     /**
      * Indicate that the model's email address should be unverified.
      */
+    /**
+     * Compte administrateur (accès au back-office).
+     * is_admin n'est pas dans $fillable : forceFill est nécessaire.
+     */
+    public function admin(): static
+    {
+        return $this->afterMaking(fn (User $user) => $user->forceFill(['is_admin' => true]));
+    }
+
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [
