@@ -47,14 +47,14 @@
 
             @auth
                 <div class="flex items-center gap-3">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded bg-gradient-to-tr from-[#E50914] to-[#f97316] flex items-center justify-center text-white text-xs font-bold shadow-md">
-                            {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                    <a class="flex items-center gap-2 group {{ request()->routeIs('account.*') ? 'text-white' : '' }}" href="{{ route('account.edit') }}" title="Mon compte">
+                        <div class="w-8 h-8 rounded bg-gradient-to-tr from-[#E50914] to-[#f97316] flex items-center justify-center text-white text-xs font-bold shadow-md group-hover:ring-2 group-hover:ring-white/70 transition">
+                            {{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}
                         </div>
-                        <span class="hidden sm:inline text-xs text-neutral-300 font-medium">
+                        <span class="hidden sm:inline text-xs text-neutral-300 font-medium group-hover:text-white transition-colors">
                             {{ Auth::user()->name }}
                         </span>
-                    </div>
+                    </a>
 
                     <form method="POST" action="{{ route('logout') }}" class="inline m-0">
                         @csrf

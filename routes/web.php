@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\GameController;
@@ -32,6 +33,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
     Route::post('/wishlist/{game}', [WishlistController::class, 'store'])->name('wishlist.store');
     Route::delete('/wishlist/{game}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
+
+    Route::get('/mon-compte', [AccountController::class, 'edit'])->name('account.edit');
+    Route::patch('/mon-compte', [AccountController::class, 'update'])->name('account.update');
+    Route::delete('/mon-compte', [AccountController::class, 'destroy'])->name('account.destroy');
 });
 
 Route::post('/login/demo', [AuthController::class, 'demoLogin'])

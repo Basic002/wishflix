@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/css/game-detail.css',
                 'resources/css/wishlist.css',
                 'resources/css/login.css',
+                'resources/css/account.css',
                 'resources/css/404.css',
             ],
             refresh: true,

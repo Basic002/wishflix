@@ -1,0 +1,164 @@
+.wish-account {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 7rem 1.25rem 3rem;
+}
+
+.wish-account__header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+
+.wish-account__avatar {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #E50914, #f97316);
+  box-shadow: 0 10px 30px rgba(229, 9, 20, 0.35);
+  flex-shrink: 0;
+}
+
+.wish-account__header h1 {
+  margin: 0;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.75rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.wish-account__meta {
+  margin-top: 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--netflix-gray);
+}
+
+.wish-account__chip {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.wish-account__chip--admin {
+  color: #fca5a5;
+  border-color: rgba(229, 9, 20, 0.5);
+  background: rgba(229, 9, 20, 0.12);
+}
+
+.wish-account__grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .wish-account__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wish-account__panel--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.wish-account__panel {
+  background-color: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 2rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.wish-account__panel h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.wish-account__panel > p {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--netflix-gray);
+}
+
+.wish-account__form {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.wish-account__label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #a3a3a3;
+}
+
+.wish-account__error {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: #f87171;
+}
+
+.wish-account__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.wish-account__btn {
+  background-color: var(--netflix-red);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.wish-account__btn:hover {
+  background-color: var(--netflix-red-hover);
+}
+
+.wish-account__panel--danger {
+  border-color: rgba(229, 9, 20, 0.35);
+  background: linear-gradient(180deg, rgba(60, 5, 8, 0.45), rgba(0, 0, 0, 0.6));
+}
+
+.wish-account__danger-row {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.wish-account__danger-row > div {
+  flex: 1 1 16rem;
+}
+
+.wish-account__btn--outline {
+  background: transparent;
+  border: 1px solid #E50914;
+  color: #fca5a5;
+}
+
+.wish-account__btn--outline:hover {
+  background-color: #E50914;
+  color: #ffffff;
+}
