@@ -19,6 +19,17 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * Valeurs par défaut : un compte qui vient d'être créé (inscription, factory)
+     * n'a pas encore relu is_admin en base ; sans cette valeur il vaudrait null
+     * et la GamePolicy (retour bool) planterait au lieu de refuser l'accès.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_admin' => false,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
