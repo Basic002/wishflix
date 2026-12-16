@@ -9,12 +9,8 @@ use Illuminate\Database\Seeder;
 
 class GameSeeder extends Seeder
 {
-    /**
-     * Run the database seeds with authentic games and official Steam artwork.
-     */
     public function run(): void
     {
-        // Nettoyage strict pour éviter tout doublon dans le catalogue
         \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
         \Illuminate\Support\Facades\DB::table('game_platform')->truncate();
         Game::truncate();
@@ -251,8 +247,6 @@ class GameSeeder extends Seeder
 
             $appId = $item['app_id'];
 
-            // La factory fournit les valeurs par défaut ; on surcharge avec les vraies données Steam.
-            // L'état featured() n'est appliqué qu'au premier jeu : un seul jeu « à la une ».
             $factory = $index === 0 ? Game::factory()->featured() : Game::factory();
 
             $game = $factory->create([

@@ -9,9 +9,6 @@ use Illuminate\Contracts\View\View;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(): View
     {
         return view('categories.index', [
@@ -19,17 +16,11 @@ class CategoryController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create(): View
     {
         return view('categories.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreCategoryRequest $request)
     {
         Category::create($request->validated());
@@ -37,9 +28,6 @@ class CategoryController extends Controller
         return redirect()->route('categories.index')->with('success', 'Catégorie créée !');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Category $category): View
     {
         return view('categories.edit', [
@@ -47,9 +35,6 @@ class CategoryController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateCategoryRequest $request, Category $category)
     {
         $category->update($request->validated());
@@ -57,9 +42,6 @@ class CategoryController extends Controller
         return redirect()->route('categories.index')->with('success', 'Catégorie mise à jour !');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Category $category)
     {
         if ($category->games()->exists()) {

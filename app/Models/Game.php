@@ -24,11 +24,6 @@ class Game extends Model
         'category_id',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -39,17 +34,11 @@ class Game extends Model
         ];
     }
 
-    /**
-     * Get the backdrop URL or fall back to cover URL.
-     */
     public function getHeroBackdropAttribute(): string
     {
         return $this->backdrop_url ?: $this->cover_url;
     }
 
-    /**
-     * Libellé français du statut (released / upcoming / early_access).
-     */
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {

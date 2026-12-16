@@ -9,9 +9,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * CRUD des jeux et des catégories par un administrateur.
- */
 class GameManagementTest extends TestCase
 {
     use RefreshDatabase;
@@ -25,12 +22,6 @@ class GameManagementTest extends TestCase
         $this->admin = User::factory()->admin()->create();
     }
 
-    /**
-     * Données valides d'un jeu, surchargeables.
-     *
-     * @param  array<string, mixed>  $overrides
-     * @return array<string, mixed>
-     */
     private function gameData(array $overrides = []): array
     {
         return array_merge([

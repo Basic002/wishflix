@@ -1,18 +1,6 @@
 <?php
 
 return [
-
-    /*
-    |--------------------------------------------------------------------------
-    | Messages de validation
-    |--------------------------------------------------------------------------
-    |
-    | Messages d'erreur par défaut utilisés par le validateur de Laravel.
-    | :attribute est remplacé par le nom du champ défini plus bas dans
-    | « attributes » (ou par le nom technique s'il n'y figure pas).
-    |
-    */
-
     'accepted' => 'Le champ :attribute doit être accepté.',
     'accepted_if' => 'Le champ :attribute doit être accepté quand :other vaut :value.',
     'active_url' => 'Le champ :attribute doit être une URL valide.',
@@ -169,37 +157,19 @@ return [
     'ulid' => 'Le champ :attribute doit être un ULID valide.',
     'uuid' => 'Le champ :attribute doit être un UUID valide.',
 
-    /*
-    |--------------------------------------------------------------------------
-    | Messages personnalisés
-    |--------------------------------------------------------------------------
-    */
-
     'custom' => [
         'email' => [
             'unique' => 'Un compte existe déjà avec cette adresse e-mail.',
         ],
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Noms des champs
-    |--------------------------------------------------------------------------
-    |
-    | Remplacent :attribute dans les messages : « Le champ titre est
-    | obligatoire » plutôt que « Le champ title est obligatoire ».
-    |
-    */
-
     'attributes' => [
-        // Comptes
         'name' => 'nom',
         'email' => 'e-mail',
         'password' => 'mot de passe',
         'current_password' => 'mot de passe actuel',
         'password_confirmation' => 'confirmation du mot de passe',
 
-        // Jeux
         'title' => 'titre',
         'synopsis' => 'synopsis',
         'release_year' => 'année de sortie',
@@ -213,5 +183,4 @@ return [
         'platform_ids' => 'plateformes',
         'platform_ids.*' => 'plateforme',
     ],
-
 ];

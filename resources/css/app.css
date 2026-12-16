@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-/* vendor/ est ignoré par la détection automatique de Tailwind : on ajoute les vues de
-   pagination de Laravel pour que leurs classes (sm:hidden, sm:flex…) soient générées. */
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 :root {
@@ -25,11 +23,6 @@ html, body {
   scroll-behavior: smooth;
 }
 
-/* BORDURES TAILWIND : la feuille DaisyUI (CDN, chargée sans couche CSS) contient le reset
-   « *, ::before, ::after { border-width: 0; border-color: currentColor } ». Sans couche, il passe
-   devant toutes les classes Tailwind 4 (rangées dans @layer utilities) : border, border-t,
-   border-neutral-700… n'avaient aucun effet. revert-layer annule ce reset et rend la main à
-   Tailwind ; les composants DaisyUI (.btn, .input…) gardent leurs bordures, plus spécifiques. */
 *,
 ::before,
 ::after {
@@ -38,10 +31,6 @@ html, body {
   border-color: revert-layer;
 }
 
-/* Même problème pour les champs et les boutons : le reset DaisyUI « button, input, select,
-   textarea { padding: 0; font-size: 100%; color: inherit; background-color: transparent… } »
-   annulait les classes Tailwind (pl-10 de la recherche, text-xs et bg-neutral-800 du bouton
-   Déconnexion…). Les composants DaisyUI (.btn, .input…) ne sont pas touchés. */
 button,
 input,
 select,
@@ -55,7 +44,6 @@ textarea {
   background-color: revert-layer;
 }
 
-/* NAVBAR STYLE NETFLIX SANS BARRE NOIRE */
 .wishflix-navbar {
   background: linear-gradient(180deg, rgba(16, 16, 16, 0.95) 0%, rgba(16, 16, 16, 0.65) 55%, transparent 100%) !important;
   border: none !important;
@@ -71,8 +59,6 @@ textarea {
   box-shadow: 0 4px 25px rgba(0, 0, 0, 0.8) !important;
 }
 
-/* Bouton « S'inscrire » des invités : contour discret à côté du bouton rouge « Se connecter ».
-   Écrit en CSS classique, car la feuille DaisyUI remet border-width à 0 par-dessus les utilitaires Tailwind. */
 .wish-nav-register {
   border: 1px solid #525252;
 }
@@ -82,7 +68,6 @@ textarea {
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-/* LOGO WISHFLIX AVEC EFFET 3D NÉON & DÉGRADÉ PREMIUM */
 .wishflix-brand {
   text-decoration: none;
   display: inline-flex;
@@ -180,7 +165,6 @@ textarea {
   line-height: 1.2;
 }
 
-/* CARDS STYLE NETFLIX */
 .wishflix-main {
   width: 100%;
   max-width: 85rem;

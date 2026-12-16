@@ -8,19 +8,11 @@ use Illuminate\Validation\Rule;
 
 class UpdateGameRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return $this->user()->can('update', $this->route('game'));
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
@@ -40,12 +32,10 @@ class UpdateGameRequest extends FormRequest
                         return;
                     }
 
-                    // Jaquette uploadée : chemin local /storage/covers/<fichier>, sans remontée de dossier
                     if (str_starts_with($value, '/storage/covers/') && ! str_contains($value, '..')) {
                         return;
                     }
 
-                    // Sinon : URL http(s) uniquement, sans caractères qui casseraient un url('…') CSS
                     $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
                     if (! filter_var($value, FILTER_VALIDATE_URL)
                         || ! in_array($scheme, ['http', 'https'], true)

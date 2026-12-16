@@ -10,10 +10,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-/**
- * Séance 6 (Partie A + bonus 2 et 3) : le back-office est réservé aux administrateurs.
- * Invité -> /login, joueur -> 403, admin -> accès.
- */
 class BackOfficeAccessTest extends TestCase
 {
     use RefreshDatabase;
@@ -33,11 +29,6 @@ class BackOfficeAccessTest extends TestCase
         $this->platform = Platform::factory()->create();
     }
 
-    /**
-     * Pages GET du back-office, avec le paramètre de route éventuel.
-     *
-     * @return array<string, array{string, string|null}>
-     */
     public static function backOfficePages(): array
     {
         return [

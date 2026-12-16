@@ -1,8 +1,4 @@
-/* ========================================================
-   WISHFLIX - FEUILLE DE STYLE PAGE D'ACCUEIL & CARROUSEL 3D
-   ======================================================== */
 
-/* 1. HERO CARROUSEL 3D IMMERSIF (COVERFLOW 3D PERSPECTIVE) */
 .wishflix-3d-hero {
   position: relative !important;
   width: 100vw !important;
@@ -19,7 +15,6 @@
   box-sizing: border-box !important;
 }
 
-/* Fond d'ambiance ultra-léger sans blur lourd */
 .wishflix-3d-hero__ambient {
   position: absolute !important;
   inset: 0 !important;
@@ -33,7 +28,6 @@
   contain: strict !important;
 }
 
-/* Vignette cinématique sombre */
 .wishflix-3d-hero__vignette {
   position: absolute !important;
   inset: 0 !important;
@@ -44,7 +38,6 @@
   pointer-events: none !important;
 }
 
-/* Scène 3D */
 .wishflix-3d-stage {
   position: relative !important;
   z-index: 2 !important;
@@ -71,7 +64,6 @@
   justify-content: center !important;
 }
 
-/* Carte 3D Coverflow haute performance */
 .wishflix-3d-card {
   position: absolute !important;
   width: 270px !important;
@@ -137,7 +129,6 @@
   pointer-events: none !important;
 }
 
-/* Reflet holographique sur la carte active */
 .wishflix-3d-card__shine {
   position: absolute !important;
   inset: 0 !important;
@@ -151,7 +142,6 @@
   opacity: 1 !important;
 }
 
-/* Badge note sur la carte */
 .wishflix-3d-card__badge {
   position: absolute !important;
   top: 0.75rem !important;
@@ -165,7 +155,6 @@
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
 }
 
-/* Badge rang */
 .wishflix-3d-card__rank {
   position: absolute !important;
   bottom: 0.75rem !important;
@@ -181,7 +170,6 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5) !important;
 }
 
-/* Boutons flèches 3D */
 .wishflix-3d-nav {
   position: absolute !important;
   top: 50% !important;
@@ -217,7 +205,6 @@
   right: 1rem !important;
 }
 
-/* Panneau d'informations synchronisé avec le jeu 3D actif */
 .wishflix-3d-info {
   position: relative !important;
   z-index: 3 !important;
@@ -333,7 +320,6 @@
   transform: scale(1.05) !important;
 }
 
-/* Points de pagination 3D */
 .wishflix-3d-dots {
   display: flex !important;
   align-items: center !important;
@@ -357,7 +343,6 @@
   width: 3.2rem !important;
 }
 
-/* 2. RANGÉES HORIZONTALES NETFLIX */
 .wishflix-row {
   margin-top: 3.5rem !important;
   position: relative !important;
@@ -420,7 +405,6 @@
   }
 }
 
-/* 3. SECTION CATALOGUE COMPLET & FIX DES IMAGES ÉNORMES */
 .wish-section {
   margin-top: 4.5rem !important;
   padding-inline: 0.5rem !important;
@@ -451,7 +435,6 @@
   margin-top: 1rem !important;
 }
 
-/* Grille catalogue responsive stricte pour éviter l'étirement des images */
 .wish-home__grid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -493,9 +476,6 @@
   max-width: 100% !important;
 }
 
-/* ========================================================
-   FORMULAIRE DE FILTRE ET PAGINATION (EXERCICE 4)
-   ======================================================== */
 .wish-filter-form {
   background: rgba(20, 20, 20, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -528,8 +508,6 @@
   transition: all 0.2s ease !important;
 }
 
-/* Boutons de page : la vue Tailwind de Laravel les met en bg-white, alors que le
-   texte hérite du blanc du thème sombre -> chiffres invisibles. On les passe en sombre. */
 .wish-pagination nav a,
 .wish-pagination nav span[aria-disabled="true"] > span,
 .wish-pagination nav span:not([aria-current]) > span.relative {
@@ -538,13 +516,11 @@
   border-color: #333333 !important;
 }
 
-/* Boutons désactivés (« Précédent » en page 1, « Suivant » en dernière page) */
 .wish-pagination nav span[aria-disabled="true"] > span {
   color: #6b6b6b !important;
   cursor: not-allowed;
 }
 
-/* Texte « Showing 1 to 9 of 20 results » */
 .wish-pagination nav p,
 .wish-pagination nav p span {
   color: #a3a3a3 !important;
@@ -556,8 +532,6 @@
   border-color: #404040 !important;
 }
 
-/* Arrivée sur le catalogue (pagination, filtres, recherche) : on laisse la place
-   de la barre de navigation fixe pour que le titre « Tout le Catalogue » reste visible. */
 #catalogue-section {
   scroll-margin-top: 5.5rem;
 }

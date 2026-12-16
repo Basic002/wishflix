@@ -8,9 +8,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * Pages publiques (catalogue, fiche, pagination) et comptes (inscription, connexion démo).
- */
 class CatalogueTest extends TestCase
 {
     use RefreshDatabase;
@@ -55,7 +52,6 @@ class CatalogueTest extends TestCase
 
     public function test_catalogue_is_paginated_by_nine_with_french_labels(): void
     {
-        // Une seule catégorie : CategoryFactory tire des noms uniques dans une liste courte.
         Game::factory()->count(20)->for(Category::factory())->create();
 
         $this->get(route('home', ['page' => 2]))
@@ -92,7 +88,6 @@ class CatalogueTest extends TestCase
 
     public function test_register_button_is_only_shown_to_guests(): void
     {
-        // false : le texte est comparé tel quel (l'apostrophe n'est pas échappée dans la vue).
         $this->get(route('home'))->assertSee("S'inscrire", false);
 
         $this->actingAs(User::factory()->create())

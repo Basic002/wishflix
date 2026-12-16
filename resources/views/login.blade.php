@@ -14,7 +14,6 @@
                 Connectez-vous pour gérer votre liste de jeux favoris et synchroniser vos préférences.
             </p>
 
-            <!-- Formulaire de connexion classique -->
             <form class="wish-login__form" method="POST" action="{{ route('login') }}">
                 @csrf
 
@@ -73,7 +72,6 @@
                 </p>
             @endguest
 
-            <!-- Bouton rapide compte démo 1-clic -->
             <div class="mt-4 pt-4 border-t border-neutral-800">
                 <form method="POST" action="{{ route('login.demo') }}">
                     @csrf
